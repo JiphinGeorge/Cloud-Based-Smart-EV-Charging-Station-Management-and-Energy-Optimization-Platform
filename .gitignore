@@ -1,0 +1,12 @@
+# Large raw datasets (kept locally, not pushed to GitHub)
+Datasets/
+
+# Python / LaTeX / OS temporary files
+__pycache__/
+*.pyc
+*.aux
+*.log
+*.out
+*.toc
+.DS_Store
+Thumbs.db
