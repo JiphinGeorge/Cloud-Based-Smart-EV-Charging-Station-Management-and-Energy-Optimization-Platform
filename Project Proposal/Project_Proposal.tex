@@ -133,11 +133,11 @@ Database, Cloud \& DevOps & PostgreSQL, AWS EC2, AWS S3 (Standard Free Tier), AW
 \textbf{Dataset \& Source} & \textbf{Size} & \textbf{Key Features} & \textbf{Class Labels / Targets \& Usage} \\
 \hline
 \endhead
-High-Resolution EV Charging Dataset (China, 2025) -- Figshare / \textit{Scientific Data} (\texttt{10.6084/m9.figshare.28182251.v3}) & 441,077 $\times$ 24 (+ 7 Time-of-Use rows, 2,232 weather rows) & Timestamps, station/post IDs, location type, kWh delivered, Time-of-Use electricity/service costs, temperature, humidity, precipitation & Demand regression (kWh) and binary labels (\texttt{is\_full\_charge}, \texttt{is\_user\_stop}, \texttt{is\_EV\_fault}, \texttt{is\_system\_issue}, \texttt{is\_abnormal}); used for forecasting, storage tiering, Time-of-Use billing \\
+High-Resolution EV Charging Dataset (China, 2025) -- Figshare / \textit{Scientific Data} (\texttt{10.6084/m9.figshare.28182251.v3}) & 441,077 $\times$ 24 (+ 7 Time-of-Use rows, 2,232 weather rows) & Timestamps, station/post IDs, location type, kWh delivered, Time-of-Use electricity/service costs, temperature, humidity, precipitation & Primary training dataset: demand regression (kWh) and binary labels (\texttt{is\_full\_charge}, \texttt{is\_user\_stop}, \texttt{is\_EV\_fault}, \texttt{is\_system\_issue}, \texttt{is\_abnormal}); used for forecasting, storage tiering, Time-of-Use billing \\
 \hline
-Municipal Public Charging Data (Boulder, CO) -- City of Boulder Open Data & 148,136 $\times$ 17 & Station name, port type, start/end times, total plug-in duration vs. active charging time, \texttt{Energy\_\_kWh\_}, \texttt{GHG\_Savings\_\_kg\_} & Charging demand (kWh) and parking slack duration; used for forecasting, Dynamic Programming scheduling, and storage benchmarks \\
+Municipal Public Charging Data (Boulder, CO) -- City of Boulder Open Data & 148,136 $\times$ 17 & Station name, port type, start/end times, total plug-in duration vs. active charging time, \texttt{Energy\_\_kWh\_}, \texttt{GHG\_Savings\_\_kg\_} & External testing dataset: charging demand (kWh) and parking slack duration; used for testing Dynamic Programming scheduling, forecasting, and storage benchmarks \\
 \hline
-Synthetic Stress-Test Dataset (Strictly Separated) -- Kaggle (\texttt{ev\_charging\_dataset.csv}) & 8,354 $\times$ 27 & Arrival/start/end time, battery capacity, initial/final SOC, queue length, station load, renewable ratio & Priority classes (\texttt{Low}, \texttt{Medium}, \texttt{High}) and charging demand; used only for synthetic optimizer stress testing \\
+Synthetic Stress-Test Dataset (Strictly Separated) -- Kaggle (\texttt{ev\_charging\_dataset.csv}) & 8,354 $\times$ 27 & Arrival/start/end time, battery capacity, initial/final SOC, queue length, station load, renewable ratio & Synthetic testing dataset: priority classes (\texttt{Low}, \texttt{Medium}, \texttt{High}) and charging demand; used only for optimizer stress testing \\
 \hline
 \end{longtable}
 \normalsize
@@ -151,7 +151,7 @@ Synthetic Stress-Test Dataset (Strictly Separated) -- Kaggle (\texttt{ev\_chargi
     \item An accurate, traditional ML demand forecasting service benchmarked across XGBoost, Random Forest, LightGBM, Gradient Boosting, and Linear Regression.
     \item Automated Time-of-Use billing and invoice generation, real-time operational analytics comparing optimized versus unoptimized charging, and event-driven user notifications.
     \item Containerized, scalable deployment on AWS (EC2, RDS/PostgreSQL, S3, and CloudWatch) with reliable API response times and centralized operational monitoring.
-    \item Complete experimental comparison reports and performance benchmarks for project evaluation.
+    \item Automated operational comparison reports and performance benchmarks enabling station operators, administrators, and EV owners to track energy savings, costs, and system efficiency.
 \end{itemize}
 
 \section{References}
