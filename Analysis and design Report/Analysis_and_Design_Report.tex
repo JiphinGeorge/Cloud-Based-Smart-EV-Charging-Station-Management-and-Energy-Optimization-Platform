@@ -416,7 +416,7 @@ The proposed cloud-based platform overcomes these limitations by uniting station
     \item Hardware-Free Validation: Operates entirely in software and validates performance on real-world EV charging datasets.
 \end{itemize}
 
-\subsubsection{Dataset / Input Data Analysis}
+\subsection{Dataset / Input Data Analysis}
 To evaluate demand forecasting, Dynamic Programming power scheduling, and cloud storage optimization without physical chargers or IoT hardware, the system uses the High-Resolution EV Charging Dataset (China, 2025) as the primary training and core benchmarking dataset, while keeping the Municipal Public Charging Dataset (Boulder, CO) and Kaggle Synthetic Dataset strictly separated for external validation and optimizer stress testing.
 
 \subsubsection{Description and Characteristics of the Dataset}
@@ -539,32 +539,32 @@ The platform implements 10 core functional modules:
 \label{tab:role_matrix}
 \end{table}
 
+\subsection{Analysis of System Architecture and Project Pipeline}
+
+\subsubsection{Detailed Study of the Proposed Architecture}
+The system adopts a three-tier, decoupled cloud architecture combining client presentation (Kotlin Android + React TypeScript), enterprise orchestration (Java Spring Boot), and Python-based ML/optimization intelligence (FastAPI), backed by PostgreSQL and AWS S3 Free Tier.
+
+\subsubsection{Architecture Block Diagram and Proposed Project Pipeline}
+The project pipeline connects four user roles through Cloud Login into the 10-module Functionalities layer, which interacts bidirectionally with the ML \& Optimization Engine (Dynamic Programming + XGBoost/Random Forest/LightGBM/Gradient Boosting) and AWS Cloud Services (EC2, RDS/PostgreSQL, S3 Free Tier, CloudWatch) to deliver Energy Outputs, Storage Outputs, ML Outputs, and User Deliverables.
+
 \subsection{Feasibility Analysis}
 
 \subsubsection{Technical Feasibility}
-All required technologies—Java Spring Boot, React + TypeScript, Kotlin Android, Python FastAPI, Scikit-learn, XGBoost, LightGBM, PyArrow, Zstandard, PostgreSQL, and Docker—are mature, open-source, and well-supported. The team has full access to real-world EV charging datasets (441,077 China 2025 records; 148,136 Boulder, CO records) and synthetic stress-test data (8,354 Kaggle records) for rigorous validation without physical hardware.
+All required technologies—Java Spring Boot, React + TypeScript, Kotlin Android, Python FastAPI, Scikit-learn, XGBoost, LightGBM, PyArrow, Zstandard, PostgreSQL, and Docker—are mature, open-source, and well-supported. Real-world datasets (441,077 China 2025 records; 148,136 Boulder, CO records) and synthetic stress-test data (8,354 Kaggle records) enable rigorous validation without physical hardware.
 
 \subsubsection{Operational Feasibility}
-The web dashboard and Android application use familiar, intuitive workflows (interactive map pins, role-specific dashboards, automated alerts, and downloadable comparison reports), making adoption straightforward for EV owners, operators, administrators, and maintenance staff.
+The web dashboard and Android application use familiar, intuitive workflows (interactive map pins, role-specific dashboards, automated alerts, and downloadable comparison reports), making adoption straightforward for all four user roles.
 
 \subsubsection{Economic Feasibility}
-The system is designed for zero or minimal infrastructure cost: it uses open-source frameworks, free OpenStreetMap/Leaflet mapping (avoiding paid map API quotas), public open datasets, and AWS Free Tier resources (EC2, RDS/PostgreSQL, and 5 GB AWS S3 Standard Free Tier), avoiding paid S3 Standard-IA/Glacier storage fees and physical IoT hardware expenses.
+The system is designed for zero or minimal infrastructure cost using open-source frameworks, free OpenStreetMap/Leaflet mapping, public datasets, and AWS Free Tier resources (EC2, RDS/PostgreSQL, and 5 GB AWS S3 Standard Free Tier).
 
 \subsection{Cloud Platform and Service Model Selection}
 
 \subsubsection{Selected Cloud Provider / Platform and Justification}
-Amazon Web Services (AWS) is selected as the cloud platform because it provides:
-\begin{itemize}
-    \item Free Tier eligibility for compute (Amazon EC2), managed relational database (Amazon RDS for PostgreSQL / containerized PostgreSQL), and object storage (Amazon S3 Standard — 5 GB free).
-    \item Enterprise-grade identity and access management (AWS IAM) and centralized monitoring (Amazon CloudWatch).
-    \item Direct compatibility with the project's Cloud Storage Optimization benchmarks (Parquet + Zstandard archival to S3).
-\end{itemize}
+Amazon Web Services (AWS) is selected for its Free Tier eligibility across compute (EC2), relational database (RDS/PostgreSQL), and object storage (S3 Standard 5 GB free), alongside AWS IAM security and CloudWatch monitoring.
 
 \subsubsection{Cloud Service and Deployment Model}
-\begin{itemize}
-    \item Service Model: A hybrid IaaS + PaaS model—using AWS EC2 (IaaS) to host Dockerized Spring Boot, FastAPI, and React services, alongside managed Amazon RDS (PostgreSQL) and Amazon S3 (PaaS) for database and object storage.
-    \item Deployment Model: Public Cloud deployment on AWS, enabling ubiquitous access from EV owners' Android devices and operators' web browsers.
-\end{itemize}
+A hybrid IaaS + PaaS service model is used on the Public Cloud: AWS EC2 (IaaS) hosts Dockerized Spring Boot, FastAPI, and React containers, while managed Amazon RDS (PostgreSQL) and Amazon S3 (PaaS) handle database and archive storage.
 
 \subsection{System Environment and Resource Requirements}
 
@@ -573,15 +573,15 @@ Amazon Web Services (AWS) is selected as the cloud platform because it provides:
     \item Mobile Client: Android Studio, Kotlin, Retrofit, OpenStreetMap / Google Maps.
     \item Web Dashboard: React, TypeScript, Tailwind CSS, Recharts / Chart.js, Leaflet / OpenStreetMap.
     \item Backend API: Java, Spring Boot, Spring Security (JWT + RBAC), Spring Data JPA, WebSocket / SSE.
-    \item ML and Optimization Engine: Python, FastAPI, Pandas, NumPy, Scikit-learn, XGBoost, LightGBM, SciPy, PyArrow, Zstandard.
+    \item ML and Optimization Engine: Python, FastAPI, Pandas, NumPy, Scikit-learn (Random Forest, Gradient Boosting), XGBoost, LightGBM, SciPy, PyArrow, Zstandard.
     \item Database, Cloud and DevOps: PostgreSQL, AWS EC2, AWS RDS, AWS S3 (Standard Free Tier), AWS IAM, CloudWatch, Docker, Docker Compose, Git/GitHub.
 \end{itemize}
 
-\subsubsection{Required Cloud Compute, Storage and Networking Resources}
+\subsubsection{Hardware and Cloud Compute, Storage and Networking Resources}
 \begin{itemize}
-    \item Compute: AWS EC2 instance (t2.micro / t3.small Free Tier eligible, 1--2 vCPU, 1--2 GB RAM) running Docker Compose for backend, FastAPI, and web containers.
-    \item Storage: Managed PostgreSQL (RDS Free Tier or EC2 volume, up to 20 GB) for hot operational and billing data, plus AWS S3 Standard (5 GB Free Tier) for compressed Parquet + Zstandard telemetry archives.
-    \item Networking: AWS VPC with Security Groups restricting database/FastAPI ports internally, exposing HTTPS/REST (443/80) and WebSocket/SSE endpoints to Android and Web clients.
+    \item Compute: AWS EC2 instance (t2.micro / t3.small Free Tier eligible, 1--2 vCPU, 1--2 GB RAM) running Docker Compose.
+    \item Storage: Managed PostgreSQL (up to 20 GB) for hot operational and billing data, plus AWS S3 Standard (5 GB Free Tier) for Parquet + Zstandard archives.
+    \item Networking: AWS VPC with Security Groups restricting database/FastAPI ports internally and exposing HTTPS/REST (443/80) and WebSocket/SSE endpoints.
 \end{itemize}
 
 % ==============================================================================
@@ -589,48 +589,61 @@ Amazon Web Services (AWS) is selected as the cloud platform because it provides:
 % ==============================================================================
 \section{SYSTEM DESIGN}
 
-\subsection{Overall Cloud System Architecture}
-The platform follows a decoupled, three-tier cloud-native architecture hosted on AWS. Separating client presentation, enterprise business logic, and Python-based optimization/ML intelligence ensures modular maintainability and independent scalability.
+\subsection{Overall Cloud System Architecture and Design}
 
 \subsubsection{Architecture Components and Their Responsibilities}
 \begin{itemize}
-    \item Client Presentation Tier: Consists of the Kotlin Android application for EV owners and the React + TypeScript web dashboard for Administrators, Station Operators, and Maintenance Staff. Both clients render interactive maps (OpenStreetMap / Leaflet) and consume REST APIs and real-time WebSocket/SSE streams.
-    \item Application & Orchestration Tier (Spring Boot): Serves as the central API gateway and business-logic orchestrator. It handles JWT authentication, RBAC enforcement, station and charger management, reservation conflict checking, session state transitions, Time-of-Use billing, and notification dispatch.
-    \item Intelligence & Optimization Tier (Python FastAPI): Executes compute-intensive workloads asynchronously or on demand—Dynamic Programming power scheduling, traditional ML demand forecasting (XGBoost, Random Forest, LightGBM, Gradient Boosting), and Parquet + Zstandard cloud storage archival.
-    \item Data & Storage Tier (PostgreSQL + AWS S3): Cloud PostgreSQL stores transactional hot data and lossless billing/audit records, while AWS S3 Standard (Free Tier) stores compressed historical telemetry archives.
+    \item Client Presentation Tier: Kotlin Android app for EV owners and React + TypeScript web dashboard for Administrators, Station Operators, and Maintenance Staff.
+    \item Application \& Orchestration Tier (Spring Boot): Central API gateway handling JWT authentication, RBAC enforcement, station/charger management, reservation conflict checks, session transitions, Time-of-Use billing, and notifications.
+    \item Intelligence \& Optimization Tier (Python FastAPI): Executes Dynamic Programming power scheduling, ML demand forecasting, and Parquet + Zstandard storage archival.
+    \item Data \& Storage Tier (PostgreSQL + AWS S3): Cloud PostgreSQL stores hot operational and lossless billing/audit records; AWS S3 Standard Free Tier stores compressed telemetry archives.
 \end{itemize}
 
 \subsubsection{Application, Data and Infrastructure Layers}
 \begin{itemize}
-    \item Application Layer: Android (Kotlin/Retrofit), React Web (TypeScript/Tailwind/Recharts/Leaflet), Spring Boot REST & WebSocket/SSE controllers, and FastAPI inference/optimization endpoints.
-    \item Data Layer: Normalized PostgreSQL relational database (hot tier) paired with Apache Parquet + Zstandard columnar archive objects in AWS S3 Standard (archive tier).
-    \item Infrastructure Layer: AWS EC2 compute instance running Docker Compose, Amazon RDS (or containerized PostgreSQL), Amazon S3 bucket with IAM least-privilege policies, and Amazon CloudWatch for logs and health metrics.
+    \item Application Layer: Android (Kotlin/Retrofit), React Web (TypeScript/Tailwind/Recharts/Leaflet), Spring Boot REST & WebSocket/SSE, and FastAPI endpoints.
+    \item Data Layer: Normalized PostgreSQL database (hot tier) paired with Parquet + Zstandard archive objects in AWS S3 Standard.
+    \item Infrastructure Layer: AWS EC2 with Docker Compose, Amazon RDS/PostgreSQL, Amazon S3 with IAM policies, and Amazon CloudWatch.
 \end{itemize}
 
 \subsubsection{Data Flow and Communication between Components}
-Clients authenticate via HTTPS REST (`/api/auth/login`) and receive a signed JWT. Map discovery, booking, and session requests flow from Android/Web to Spring Boot, which reads/writes PostgreSQL. When active sessions start or tariff slots change, Spring Boot invokes FastAPI over the internal Docker bridge network (`/api/v1/forecast` and `/api/v1/optimize/dp`) to obtain demand predictions and Dynamic Programming power setpoints. Spring Boot updates session power rates in PostgreSQL and broadcasts live status updates back to clients via WebSocket/SSE. Periodically, a scheduled archival job compresses aged non-critical telemetry into Parquet + Zstandard and uploads it to AWS S3.
+Clients authenticate via HTTPS REST (/api/auth/login) and receive a signed JWT. Map discovery, booking, and session requests flow to Spring Boot, which reads/writes PostgreSQL and invokes FastAPI (/api/v1/forecast/demand and /api/v1/optimize/dp) for predictions and Dynamic Programming schedules. Live updates stream back via WebSocket/SSE, while scheduled jobs archive aged telemetry to AWS S3.
 
 \subsection{Detailed Module / Component Design}
 \begin{enumerate}
-    \item Authentication and User Management: Validates credentials using BCrypt hashing, issues stateless JWTs with role claims, and logs security events into `audit_logs`.
-    \item Charging Station Management: Validates station coordinates, connector power ratings, maximum feeder capacity (kW), and Time-of-Use tariff intervals; supports Maintenance Staff status transitions (`AVAILABLE`, `UNDER_MAINTENANCE`, `FAULT`).
-    \item Station Discovery and Reservation: Filters stations by location, connector type, and live availability; enforces atomic time-slot overlap checks before confirming bookings.
-    \item Charging Session Management: Tracks session state transitions (`RESERVED`, `ACTIVE`, `PAUSED`, `COMPLETED`), integrates interval kWh delivered, updates current SOC, and computes ETA dynamically.
-    \item Energy Optimization using Dynamic Programming: Discretizes the scheduling horizon into 15-minute slots ($t = 0, 1, \dots, T-1$). The state $s_t$ tracks each active EV's remaining energy needed (current SOC vs. target SOC) and remaining stay duration before departure; the action $a_t$ chooses allocated power $P_{i,t}$ (kW) per charger. Using Bellman's Principle of Optimality, the solver minimizes total Time-of-Use electricity cost and peak station load while strictly enforcing zero station capacity violations ($\sum_i P_{i,t} \le P_{\text{station,max}}$), individual charger limits, and departure deadlines. Results are benchmarked against LP, MILP, FCFS, Equal, Proportional, and Priority baselines.
-    \item Cloud Storage Optimization: Applies Rule-Based classification (evaluating record age, size, and category) to separate hot/billing data (kept lossless in PostgreSQL) from aged routine telemetry, converting the latter into Zstandard-compressed Apache Parquet files stored in AWS S3 Standard Free Tier.
-    \item ML-Based Demand Forecasting: Extracts temporal, site-type, lag, weather, and tariff features; serves predictions from the best benchmarked tree model (XGBoost / Random Forest / LightGBM / Gradient Boosting) alongside MAE, RMSE, $R^2$, and MAPE metrics.
-    \item Billing and Payment Management: Computes energy cost per Time-of-Use interval plus service fee, generates itemized invoices, and records simulated payment settlements.
-    \item Analytics and Monitoring: Aggregates optimized vs. unoptimized schedules, storage compression ratios, fault counts (`is_EV_fault`, `is_system_issue`, `is_abnormal`), and generates downloadable PDF/CSV comparison reports for users.
-    \item Notification Management: Publishes real-time alerts for bookings, session completions, charger faults, maintenance assignments, and invoice generation.
+    \item Authentication and User Management: BCrypt password hashing, stateless JWTs with role claims, and security logging into audit\_logs.
+    \item Charging Station Management: Station coordinates, connector ratings, feeder capacity (kW), Time-of-Use tariffs, and Maintenance Staff status transitions (AVAILABLE, UNDER\_MAINTENANCE, FAULT).
+    \item Station Discovery and Reservation: Interactive map filtering and atomic time-slot overlap checks before confirming bookings.
+    \item Charging Session Management: Session lifecycle (RESERVED, ACTIVE, PAUSED, COMPLETED), kWh integration, live SOC, and ETA updates.
+    \item Energy Optimization using Dynamic Programming: Discretizes the horizon into 15-minute slots ($t = 0, 1, \dots, T-1$); state $s_t$ tracks remaining energy needed and stay duration; action $a_t$ allocates power $P_{i,t}$ (kW) per charger; minimizes Time-of-Use electricity cost and peak station load under zero capacity violations ($\sum_i P_{i,t} \le P_{\text{station,max}}$) and departure deadlines; benchmarked against LP, MILP, FCFS, Equal, Proportional, and Priority baselines.
+    \item Cloud Storage Optimization: Rule-Based hot/archive classification protecting billing/audit data in PostgreSQL while compressing aged routine telemetry into Zstandard-compressed Apache Parquet files in AWS S3 Standard Free Tier.
+    \item ML-Based Demand Forecasting: Extracts temporal, site-type, lag, weather, and tariff features; serves predictions from XGBoost / Random Forest / LightGBM / Gradient Boosting evaluated via MAE, RMSE, $R^2$, and MAPE.
+    \item Billing and Payment Management: Computes interval energy cost plus service fee, generates invoices, and records simulated settlements.
+    \item Analytics and Monitoring: Compares optimized vs. unoptimized schedules, storage compression ratios, fault counts (is\_EV\_fault, is\_system\_issue, is\_abnormal), and exports PDF/CSV comparison reports for users.
+    \item Notification Management: Publishes real-time alerts for bookings, session events, faults, maintenance tasks, and invoices.
 \end{enumerate}
 
+\subsection{Model Design and Planning}
+
+\subsubsection{Selection of Model / Algorithm}
+Three coordinated analytical engines are designed: (1) ML Demand Forecasting using traditional tree ensembles (XGBoost, Random Forest, LightGBM, and Gradient Boosting) benchmarked against a Linear Regression baseline; (2) Energy Optimization using Dynamic Programming (benchmarked against LP, MILP, FCFS, Equal, Proportional, and Priority baselines); and (3) Cloud Storage Optimization using Rule-Based hot/archive classification combined with Apache Parquet + Zstandard lossless compression.
+
+\subsubsection{Dataset Division Plan (Training / Validation / Test)}
+Model training and evaluation follow a strict separation policy: (1) Primary Training & Chronological Testing uses the 359,143 normal sessions (\texttt{is\_abnormal == 0}) from China 2025 aggregated hourly by site category and split chronologically 80\% training / 20\% testing (no random shuffling to prevent future data leakage); (2) External Validation uses the Boulder, CO dataset (148,136 records) to test Dynamic Programming under real parking-slack windows; and (3) Stress Testing uses the Kaggle synthetic dataset (8,354 records) exclusively for congested queue and priority-tier stress tests.
+
+\subsection{Design of Input and Output}
+\begin{itemize}
+    \item System Inputs: User credentials, map filter queries, reservation time windows, active session states (current SOC, target SOC, departure deadline), station capacity limits, Time-of-Use tariff tables, and historical/weather/lag feature vectors.
+    \item System Outputs: Signed JWT tokens, interactive map station markers, conflict-free booking confirmations, ML-predicted hourly kWh demand, Dynamic Programming per-slot kW power schedules, Parquet + Zstandard S3 archive objects, itemized Time-of-Use invoices, real-time notifications, and PDF/CSV comparison reports.
+\end{itemize}
+
 \subsection{Application Workflow and Data Flow Design}
-The end-to-end pipeline begins with the four user roles authenticating through Cloud Login into the 10-module Functionalities core, which exchanges data with the ML & Optimization Engine and AWS Cloud Services to produce concrete Pipeline Outputs (optimal power schedules, peak load reduction, lower energy cost, compressed archive data, demand forecasts, live map bookings, billing invoices, and comparison reports) alongside real-time UI feedback.
+The end-to-end workflow links user interactions through Cloud Login into the 10-module Functionalities core, FastAPI ML/Optimization services, and AWS Cloud Services to produce concrete Pipeline Outputs alongside real-time UI feedback.
 
 \subsection{Database and Data Storage Design}
 
 \subsubsection{Entity-Relationship Diagram / Data Model}
-The relational data model connects core operational entities in PostgreSQL: `users` (1:N) manages `charging_stations` (1:N) containing `chargers` and `tariff_plans`; EV owners (`users`) create `reservations` and `charging_sessions` on `chargers`; each session produces `energy_schedules` (computed by Dynamic Programming) and an `invoices` record; faulty chargers generate `maintenance_tickets`; and background archival jobs log compressed S3 objects in `storage_archives`, while events are tracked in `notifications` and `audit_logs`.
+The relational data model connects core operational entities in PostgreSQL: users manage charging\_stations containing chargers and tariff\_plans; EV owners create reservations and charging\_sessions; each session produces energy\_schedules (computed by Dynamic Programming) and an invoices record; faulty chargers generate maintenance\_tickets; and background archival jobs log compressed S3 objects in storage\_archives alongside notifications and audit\_logs.
 
 \begin{figure}[H]
 \centering
@@ -641,11 +654,11 @@ The relational data model connects core operational entities in PostgreSQL: `use
 \subsubsection{Database Schema}
 \begin{longtable}{|p{3.6cm}|p{5.0cm}|p{6.1cm}|}
 \hline
-\textbf{Table Name} & \textbf{Key Columns} & \textbf{Purpose & Constraints} \\
+\textbf{Table Name} & \textbf{Key Columns} & \textbf{Purpose \& Constraints} \\
 \hline
 \endfirsthead
 \hline
-\textbf{Table Name} & \textbf{Key Columns} & \textbf{Purpose & Constraints} \\
+\textbf{Table Name} & \textbf{Key Columns} & \textbf{Purpose \& Constraints} \\
 \hline
 \endhead
 \texttt{users} & \texttt{user\_id (PK), email (UQ), password\_hash, role, full\_name} & Stores Admin, Operator, EV Owner, and Maintenance Staff accounts. \\
@@ -673,11 +686,10 @@ The relational data model connects core operational entities in PostgreSQL: `use
 \subsection{User Interface Design}
 
 \subsubsection{Screen Layouts / Wireframes}
-The user interface is organized into three role-focused layouts:
 \begin{itemize}
-    \item EV Owner Android App: Features an interactive OpenStreetMap/Google Maps discovery screen with color-coded station pins, a slot reservation sheet, a live charging progress view (SOC, kWh, ETA, allocated kW), and an invoice/notification history tab.
-    \item Operator & Administrator Web Dashboard: Features a top KPI summary strip (Active Load vs. Station Capacity, Peak Reduction \%, Storage Saved MB), an interactive Leaflet all-station map, side-by-side Recharts graphs comparing Dynamic Programming vs. unoptimized baselines, and one-click PDF/CSV report downloads.
-    \item Maintenance Staff Web View: Provides a focused task queue displaying assigned stations, fault severity, fault flags (`is_EV_fault`, `is_system_issue`), charger status toggles (`Under Maintenance` / `Request Restoration`), and inspection notes.
+    \item EV Owner Android App: Interactive OpenStreetMap/Google Maps discovery screen, slot reservation sheet, live charging progress view (SOC, kWh, ETA, allocated kW), and invoice/notification history.
+    \item Operator & Administrator Web Dashboard: KPI summary strip, interactive Leaflet all-station map, side-by-side Recharts graphs comparing Dynamic Programming vs. unoptimized baselines, and one-click PDF/CSV report downloads.
+    \item Maintenance Staff Web View: Assigned stations, fault severity, fault flags, charger status toggles, and inspection notes.
 \end{itemize}
 
 \subsection{API and Service Design}
@@ -711,27 +723,19 @@ FastAPI & \texttt{POST /api/v1/storage/archive} & Compresses aged telemetry to P
 \subsection{Cloud Infrastructure and Deployment Design}
 
 \subsubsection{Compute, Storage and Network Design}
-All backend and web services are packaged as Docker containers orchestrated via Docker Compose on an AWS EC2 instance (`t2.micro` / `t3.small`). Persistent transactional tables reside in PostgreSQL (AWS RDS Free Tier or dedicated Docker volume), while aged telemetry archives are stored in an AWS S3 Standard bucket within the 5 GB Free Tier. Network traffic is isolated inside an AWS VPC where Security Groups expose only ports `80`/`443` publicly and restrict PostgreSQL (`5432`) and FastAPI (`8000`) to internal container/VPC communication.
+Backend and web services run as Docker containers via Docker Compose on AWS EC2 (`t2.micro` / `t3.small`). Persistent tables reside in PostgreSQL, aged telemetry archives reside in AWS S3 Standard Free Tier (5 GB), and AWS VPC Security Groups expose only ports `80`/`443` publicly.
 
 \subsubsection{Deployment Architecture and Hosting Plan}
-GitHub Actions builds and validates code pushes, deploying updated Docker images to AWS EC2. Amazon CloudWatch collects container logs, CPU/memory metrics, and API error alerts, while AWS IAM enforces least-privilege bucket access for S3 archival operations.
+GitHub Actions builds and deploys Docker images to AWS EC2, while Amazon CloudWatch monitors container logs and metrics and AWS IAM enforces least-privilege S3 access.
 
 \subsection{Security, Access Control, Backup and Data Protection}
-\begin{itemize}
-    \item Authentication and Authorization: Passwords are salted and hashed with BCrypt; every protected API validates a signed JWT and enforces RBAC annotations (`@PreAuthorize`) across all four user roles.
-    \item Transport and Infrastructure Security: HTTPS/TLS encrypts all Android-to-AWS and Web-to-AWS traffic; AWS IAM roles avoid hardcoding long-lived S3 credentials in source code.
-    \item Backup and Lossless Data Protection: Critical billing, invoice, and audit tables are excluded from archival removal and backed up via automated PostgreSQL snapshots, while Parquet + Zstandard archival preserves historical telemetry losslessly in S3.
-\end{itemize}
+BCrypt hashing, stateless JWT validation, RBAC across all four roles, HTTPS/TLS transport encryption, IAM role-based S3 access, and lossless preservation of billing and audit tables in PostgreSQL.
 
 \subsection{Scalability, Availability and Performance Considerations}
-Stateless JWT authentication allows Spring Boot and FastAPI containers to scale horizontally behind a load balancer if station count grows. Indexing on `station_id`, `Start Time`, and `status` keeps PostgreSQL map and reservation queries fast, while offloading aged telemetry to Parquet + Zstandard keeps active table sizes compact.
+Stateless JWTs support horizontal scaling of Spring Boot and FastAPI containers; database indexing keeps map and reservation queries fast; Parquet + Zstandard archival prevents table bloat.
 
 \subsection{Proposed Testing Strategy}
-\begin{itemize}
-    \item Unit and API Integration Testing: JUnit/MockMvc tests for Spring Boot business rules (reservation overlap prevention, RBAC restrictions, Time-of-Use billing) and PyTest suites for FastAPI endpoints.
-    \item Optimization Benchmarking: Evaluate Dynamic Programming against LP, MILP, FCFS, Equal, Proportional, and Priority baselines on China 2025, Boulder CO, and Kaggle stress-test datasets using peak demand reduction (\%), electricity cost savings (\%), unmet energy, and zero capacity violations.
-    \item ML and Storage Validation: Chronological 80/20 evaluation of XGBoost, Random Forest, LightGBM, Gradient Boosting, and Linear Regression via MAE, RMSE, $R^2$, and MAPE; measure Parquet + Zstandard compression ratio and retrieval latency.
-\end{itemize}
+JUnit/MockMvc and PyTest unit/integration tests; Dynamic Programming benchmarking against LP, MILP, FCFS, Equal, Proportional, and Priority baselines; chronological 80/20 ML evaluation (MAE, RMSE, $R^2$, MAPE); and Parquet + Zstandard compression ratio and retrieval latency benchmarks.
 
 % ==============================================================================
 % 8. REFERENCES
