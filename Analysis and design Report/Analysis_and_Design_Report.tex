@@ -4,6 +4,8 @@
 \usepackage{setspace}
 \usepackage{array}
 \usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{float}
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{graphicx}
@@ -94,44 +96,308 @@ EV owners interact with the Android app to locate local virtual stations on an i
 
 % ==============================================================================
 % 2. SUPPORTING LITERATURE
-% ==============================================================================
-\section{SUPPORTING LITERATURE}
+\clearpage
+\section{Supporting Literature}
 
-\subsection{Literature Review and Summary}
-Six peer-reviewed journal papers published between 2024 and 2025 were reviewed across four core areas: Dynamic Programming and mathematical EV energy optimization, cloud EMS architecture, cloud storage optimization, and traditional ML-based EV demand prediction.
+\subsection{Literature Review}
+A systematic review of contemporary peer-reviewed journal literature (2024--2025) was conducted to evaluate existing methodological frameworks, energy optimization formulations, decoupled cloud charging architectures, cloud storage optimization strategies, and traditional machine learning demand forecasting algorithms.
 
-\begin{longtable}{|p{0.6cm}|p{3.0cm}|p{2.7cm}|p{2.9cm}|p{5.5cm}|}
-\hline
-\textbf{Sl. No.} & \textbf{Title} & \textbf{Year / Journal / Publisher} & \textbf{Methodology} & \textbf{Summary (Metrics, Advantage, Disadvantage)} \\
-\hline
-\endfirsthead
-\hline
-\textbf{Sl. No.} & \textbf{Title} & \textbf{Year / Journal / Publisher} & \textbf{Methodology} & \textbf{Summary (Metrics, Advantage, Disadvantage)} \\
-\hline
-\endhead
-1 & Multilayer Iterative Stochastic Dynamic Programming for Optimal Energy Management of Residential Loads with Electric Vehicles & 2024 / Int. J. Energy Research (Art. 6842580) / Wiley & Multilayer Iterative Stochastic Dynamic Programming (MISDP) optimizing Q-functions over 24-h cycles. & Result: Cut weekly electricity cost by 35.4\% on Los Angeles data, beating PSO (24.1\%) and Dual Q-learning (29.2\%).\newline Advantage: Proven convergence, models charger efficiency and battery wear, and runs cleanly in Python.\newline Disadvantage: Single home EV at hourly steps; requires extension to multi-EV stations. \\
-\hline
-2 & Minimum-time MILP-based EV charging scheduling for prosumers & 2025 / Int. J. Electr. Power Energy Syst. (172:111293) / Elsevier & Chained Minimum-Cost LP + Minimum-Time MILP (MT-MILP) with cost-overrun factor $X$. & Result: Cut annual electricity cost by 42\% (EUR 385 vs. 663.5) while halving charging time (5.02 h to 2.79 h) in $<$1 s/day.\newline Advantage: Exact global optimum with a simple cost-vs-speed slider and open real-world data.\newline Disadvantage: Primary model is single-charger residential and assumes perfect forecasts. \\
-\hline
-3 & Electrical Vehicle Smart Charging Using the Open Charge Point Interface (OCPI) Protocol & 2024 / Energies (17(12):2873) / MDPI & Decoupled cloud EMS (SCSP) and operator (CPO) architecture via OCPI + Digital Twin. & Result: Validated across $>$10,000 real sessions in France and Spain; raised solar self-production to 56\% avg (up to 95\%).\newline Advantage: Cleanly separates optimization logic from station management and enforces breaker limits.\newline Disadvantage: Focuses on system architecture rather than detailed solver benchmarks. \\
-\hline
-4 & Cloud storage tier optimization through storage object classification & 2024 / Computing (106:3389--3418) / Springer & Rule-Based logarithmic scoring + Bayesian Game Theory 4-tier object classification. & Result: Cut cloud storage costs by 32\%--33\% vs. keeping all files in Premium storage across 14k--149k objects; RB runs in milliseconds.\newline Advantage: Works across realistic cloud storage tiers and maps directly to AWS S3.\newline Disadvantage: Excludes migration/early-deletion fees, compression, and ML access prediction. \\
-\hline
-5 & Probabilistic forecast of electric vehicle charging demand: analysis of different aggregation levels and energy procurement & 2024 / Energy Informatics (7:13) / Springer & Traditional tree ensembles (Random Forest, AdaBoost, Bagging, Gradient Boosting) with walk-forward validation. & Result: Tree ensembles beat neural network models, reaching $R^2 = 0.954$ (RF) and cutting balancing energy by 20\%.\newline Advantage: Delivers sharper uncertainty bounds and scales cleanly from single stations to regional portfolios.\newline Disadvantage: Small single stations (3--4 chargers) remain harder to predict than aggregated groups. \\
-\hline
-6 & A comprehensive benchmark of machine learning-based algorithms for medium-term electric vehicle charging demand prediction & 2025 / The Journal of Supercomputing (81:475) / Springer & ANOVA \& Pearson feature selection + XGBoost benchmarked against SARIMAX and neural nets. & Result: ANOVA + XGBoost achieved best accuracy ($R^2 = 96.83\%$) and lowest errors in 2.08 s across 486 stations.\newline Advantage: Proves traditional tree boosting beats heavy models in both accuracy and speed.\newline Disadvantage: Forecasts monthly demand rather than 15-minute station intervals. \\
-\hline
-\end{longtable}
+\paragraph{Paper I}
 
-\subsection{Findings and Research Gap}
-Reviewing the selected literature reveals the following key findings and gaps:
-\begin{itemize}
-    \item Single-EV vs. Multi-Charger Stations: Existing Dynamic Programming [1] and MILP [2] studies focus primarily on single residential EVs; extending Dynamic Programming to multi-charger public stations with concurrent departure deadlines and shared capacity limits is essential.
-    \item Decoupled Cloud EMS Architecture: Guillemin et al. [3] demonstrate that separating station/session management from the optimization engine improves scalability and enforces grid limits cleanly.
-    \item Storage Compression + Free-Tier Placement: Khan et al. [4] achieve 32\%--33\% storage cost savings via Rule-Based classification across cloud tiers, but omit columnar compression (Parquet + Zstandard) and paid-tier penalty avoidance. Combining Rule-Based hot/archive classification with Parquet + Zstandard enables substantial storage reduction within AWS Free Tier limits.
-    \item Traditional Tree Models Excel in Demand Forecasting: Both Ostermann \& Haug [5] and Tolun et al. [6] establish that Random Forest and XGBoost outperform heavier sequential models in accuracy and speed, making them ideal for feeding short-term forecasts into our Dynamic Programming energy optimizer.
-    \item Lack of Unified Platforms: No reviewed study integrates EV charging management, Dynamic Programming energy optimization, ML demand forecasting, and cloud storage optimization into one cohesive software-only AWS platform.
-\end{itemize}
+T. M. Aljohani, ``Multilayer Iterative Stochastic Dynamic Programming for Optimal Energy Management of Residential Loads with Electric Vehicles,'' \textit{International Journal of Energy Research}, vol. 2024, Art. no. 6842580, 2024, doi: 10.1155/2024/6842580.
+
+The paper titled ``Multilayer Iterative Stochastic Dynamic Programming for Optimal Energy Management of Residential Loads with Electric Vehicles'' [1] investigates optimal EV charging and energy scheduling under dynamic electricity tariffs and uncertain load conditions. The authors introduced a Multilayer Iterative Stochastic Dynamic Programming (MISDP) framework that optimizes Q-functions over 24-hour cycles while modeling charger efficiency and battery wear.
+
+Evaluated on Los Angeles residential load and EV charging data, MISDP reduced weekly electricity costs by 35.4\%, outperforming Particle Swarm Optimization (24.1\%) and Dual Q-learning (29.2\%) with proven convergence in Python. However, the primary formulation targets a single residential EV at hourly intervals and requires extension to multi-charger public stations with concurrent departure deadlines and shared feeder capacity limits.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{TITLE} & Multilayer Iterative Stochastic Dynamic Programming for Optimal Energy Management of Residential Loads with Electric Vehicles [1] \\
+\hline
+\textbf{AREA OF WORK} & EV Charging Energy Optimization / Dynamic Programming \\
+\hline
+\textbf{DATASET} & Los Angeles Residential Load and EV Charging Data \\
+\hline
+\textbf{METHODOLOGY / STRATEGY} & Multilayer Iterative Stochastic Dynamic Programming optimizing Q-functions over 24-hour cycles \\
+\hline
+\textbf{ALGORITHM} & Multilayer Iterative Stochastic Dynamic Programming (MISDP) \\
+\hline
+\textbf{RESULT / METRICS} & Reduced weekly electricity cost by 35.4\%, beating PSO (24.1\%) and Dual Q-learning (29.2\%) \\
+\hline
+\textbf{ADVANTAGES} & Proven convergence, models charger efficiency and battery wear, runs cleanly in Python \\
+\hline
+\textbf{LIMITATIONS} & Single residential EV at hourly steps; needs extension to multi-EV stations \\
+\hline
+\textbf{RELEVANCE TO MY PROJECT} & Directly grounds Module 5 (Energy Optimization using Dynamic Programming) \\
+\hline
+\textbf{FUTURE PROPOSAL} & Extend Dynamic Programming to multi-charger stations with shared capacity and departure deadlines \\
+\hline
+\end{tabularx}
+\caption{Summary of Paper 1}
+\label{tab:summary_paper1}
+\end{table}
+
+\paragraph{Paper II}
+
+C. G\'omez-Quiles, P. Paramo-Balsa, J. Riquelme-Santos, and A. G\'omez-Exp\'osito, ``Minimum-time MILP-based EV charging scheduling for prosumers,'' \textit{International Journal of Electrical Power \& Energy Systems}, vol. 172, Art. no. 111293, 2025, doi: 10.1016/j.ijepes.2025.111293.
+
+The research article titled ``Minimum-time MILP-based EV charging scheduling for prosumers'' [2] addresses the trade-off between minimizing electricity cost and minimizing EV charging completion time. The authors chained a Minimum-Cost Linear Programming (LP) stage with a Minimum-Time Mixed Integer Linear Programming (MILP) formulation parameterized by a cost-overrun factor.
+
+Evaluated on a one-year open real-world dataset, the chained LP + MILP approach reduced annual electricity cost by 42\% (EUR 385 vs. EUR 663.5) while nearly halving charging duration from 5.02 hours to 2.79 hours in under 1 second per day. While its primary formulation targets single-charger residential use and assumes perfect forecasts, it provides an exact mathematical benchmark for evaluating our Dynamic Programming scheduler.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{TITLE} & Minimum-time MILP-based EV charging scheduling for prosumers [2] \\
+\hline
+\textbf{AREA OF WORK} & Mathematical EV Charging Optimization / Cost-Time Trade-Off \\
+\hline
+\textbf{DATASET} & 1-Year Open Real-World Prosumer EV Dataset \\
+\hline
+\textbf{METHODOLOGY / STRATEGY} & Chained Minimum-Cost LP + Minimum-Time MILP with cost-overrun factor \\
+\hline
+\textbf{ALGORITHM} & Linear Programming (LP) and Mixed Integer Linear Programming (MILP) \\
+\hline
+\textbf{RESULT / METRICS} & Cut annual electricity cost by 42\% and halved charging time (5.02 h to 2.79 h) in $<$1 s/day \\
+\hline
+\textbf{ADVANTAGES} & Exact global optimum with fast execution and open real-world validation \\
+\hline
+\textbf{LIMITATIONS} & Primarily single-charger residential and assumes perfect demand forecasts \\
+\hline
+\textbf{RELEVANCE TO MY PROJECT} & Provides exact LP and MILP mathematical benchmarks alongside Dynamic Programming \\
+\hline
+\textbf{FUTURE PROPOSAL} & Integrate ML demand forecasts with multi-charger Dynamic Programming and benchmark against LP/MILP \\
+\hline
+\end{tabularx}
+\caption{Summary of Paper 2}
+\label{tab:summary_paper2}
+\end{table}
+
+\paragraph{Paper III}
+
+S. Guillemin, R. Choulet, G. Guyot, and S. Hing, ``Electrical Vehicle Smart Charging Using the Open Charge Point Interface (OCPI) Protocol,'' \textit{Energies}, vol. 17, no. 12, Art. no. 2873, Jun. 2024, doi: 10.3390/en17122873.
+
+Guillemin et al., writing in \textit{Energies} [3], investigated scalable cloud architectures for smart EV charging management. They proposed decoupling the cloud Energy Management System (SCSP) from the Charge Point Operator (CPO) using standardized interfaces and a Digital Twin layer to enforce station breaker limits.
+
+Validated across more than 10,000 real charging sessions in France and Spain, the architecture raised solar self-production to an average of 56\% (up to 95%) while strictly respecting grid capacity constraints. Although the paper focuses on cloud architecture rather than detailed solver benchmarks, it directly motivates separating our Spring Boot station management layer from our Python FastAPI optimization engine.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{TITLE} & Electrical Vehicle Smart Charging Using the Open Charge Point Interface (OCPI) Protocol [3] \\
+\hline
+\textbf{AREA OF WORK} & Cloud EV Charging Management Architecture \\
+\hline
+\textbf{DATASET} & $>$10,000 Real Charging Sessions (France and Spain) \\
+\hline
+\textbf{METHODOLOGY / STRATEGY} & Decoupled cloud EMS and station operator architecture with Digital Twin breaker enforcement \\
+\hline
+\textbf{ALGORITHM} & Cloud EMS Dispatch and Capacity Constraint Enforcement \\
+\hline
+\textbf{RESULT / METRICS} & Validated on $>$10,000 real sessions; raised solar self-production to 56\% avg (up to 95\%) \\
+\hline
+\textbf{ADVANTAGES} & Cleanly separates optimization logic from station operations and enforces capacity limits \\
+\hline
+\textbf{LIMITATIONS} & Focuses on communication architecture rather than comparative solver benchmarks \\
+\hline
+\textbf{RELEVANCE TO MY PROJECT} & Motivates decoupling Spring Boot business logic from Python FastAPI optimization services \\
+\hline
+\textbf{FUTURE PROPOSAL} & Pair decoupled Spring Boot + FastAPI cloud services with Dynamic Programming and ML forecasting \\
+\hline
+\end{tabularx}
+\caption{Summary of Paper 3}
+\label{tab:summary_paper3}
+\end{table}
+
+\paragraph{Paper IV}
+
+A. Q. Khan, M. Matskin, R. Prodan, C. Bussler, D. Roman, and A. Soylu, ``Cloud storage tier optimization through storage object classification,'' \textit{Computing}, vol. 106, pp. 3389--3418, 2024, doi: 10.1007/s00607-024-01281-2.
+
+Khan et al. [4] addressed rising cloud storage expenses when operational objects remain indefinitely in high-cost hot storage. The authors introduced Rule-Based (RB) logarithmic scoring and Bayesian Game Theory object classification across four realistic cloud storage tiers mapped to AWS S3 classes.
+
+Evaluated across 14,000 to 149,000 storage objects, their methodology reduced cloud storage costs by 32\%--33\% compared to keeping all files in Premium storage, with Rule-Based classification executing in milliseconds. However, the paper excludes columnar compression (Apache Parquet + Zstandard) and paid-tier transition/early-deletion penalties, which motivates our free-tier PostgreSQL + AWS S3 Standard archival design.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{TITLE} & Cloud storage tier optimization through storage object classification [4] \\
+\hline
+\textbf{AREA OF WORK} & Cloud Storage Optimization / Object Classification \\
+\hline
+\textbf{DATASET} & 14k--149k Cloud Storage Objects Benchmark \\
+\hline
+\textbf{METHODOLOGY / STRATEGY} & Rule-Based logarithmic scoring and Bayesian Game Theory classification across cloud tiers \\
+\hline
+\textbf{ALGORITHM} & Rule-Based (RB) Scoring, Bayesian Game Theory \\
+\hline
+\textbf{RESULT / METRICS} & Cut cloud storage cost by 32\%--33\% vs. Premium storage; RB executes in milliseconds \\
+\hline
+\textbf{ADVANTAGES} & Lightweight millisecond scoring and direct compatibility with AWS S3 \\
+\hline
+\textbf{LIMITATIONS} & Excludes columnar compression and paid-tier migration/early-deletion penalties \\
+\hline
+\textbf{RELEVANCE TO MY PROJECT} & Directly supports Module 6 (Rule-Based hot/archive placement across PostgreSQL and AWS S3) \\
+\hline
+\textbf{FUTURE PROPOSAL} & Combine Rule-Based hot/archive placement with Parquet + Zstandard compression on AWS S3 Free Tier \\
+\hline
+\end{tabularx}
+\caption{Summary of Paper 4}
+\label{tab:summary_paper4}
+\end{table}
+
+\paragraph{Paper V}
+
+A. Ostermann and T. Haug, ``Probabilistic forecast of electric vehicle charging demand: analysis of different aggregation levels and energy procurement,'' \textit{Energy Informatics}, vol. 7, Art. no. 13, 2024, doi: 10.1186/s42162-024-00319-1.
+
+Ostermann and Haug [5] evaluated traditional tree-ensemble algorithms for probabilistic EV charging demand forecasting across single-station and regional aggregation levels using walk-forward validation. They compared Random Forest, AdaBoost, Bagging, and Gradient Boosting against neural network baselines.
+
+Tree ensembles outperformed neural network models, with Random Forest achieving R2 = 0.954 and reducing balancing energy by 20\% using 15-minute intraday updates. While small individual stations remain harder to forecast than aggregated portfolios, the study confirms that traditional tree ensembles deliver high accuracy and sharp uncertainty bounds without heavy compute requirements.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{TITLE} & Probabilistic forecast of electric vehicle charging demand: analysis of different aggregation levels and energy procurement [5] \\
+\hline
+\textbf{AREA OF WORK} & Traditional ML EV Charging Demand Forecasting \\
+\hline
+\textbf{DATASET} & Real-World EV Charging Station Portfolios \\
+\hline
+\textbf{METHODOLOGY / STRATEGY} & Walk-forward validation across single-station and aggregated demand levels \\
+\hline
+\textbf{ALGORITHM} & Random Forest, Gradient Boosting, AdaBoost, Bagging \\
+\hline
+\textbf{RESULT / METRICS} & Random Forest reached R2 = 0.954 and cut balancing energy by 20\% \\
+\hline
+\textbf{ADVANTAGES} & Beats neural networks in accuracy and uncertainty bounds; scales cleanly \\
+\hline
+\textbf{LIMITATIONS} & Small single stations (3--4 chargers) remain noisier than aggregated groups \\
+\hline
+\textbf{RELEVANCE TO MY PROJECT} & Validates Random Forest and Gradient Boosting for Module 7 (Demand Forecasting) \\
+\hline
+\textbf{FUTURE PROPOSAL} & Aggregate station demand by site category and feed tree-model forecasts into Dynamic Programming \\
+\hline
+\end{tabularx}
+\caption{Summary of Paper 5}
+\label{tab:summary_paper5}
+\end{table}
+
+\paragraph{Paper VI}
+
+\"O. C. Tolun, K. Zor, and \"O. Tutsoy, ``A comprehensive benchmark of machine learning-based algorithms for medium-term electric vehicle charging demand prediction,'' \textit{The Journal of Supercomputing}, vol. 81, Art. no. 475, 2025, doi: 10.1007/s11227-025-06975-8.
+
+Tolun et al. [6] conducted a large-scale benchmark across 486 EV charging stations comparing ANOVA and Pearson feature selection paired with XGBoost against SARIMAX and deep neural architectures (LSTM, Bi-LSTM, GRU, and CNN).
+
+ANOVA feature selection combined with XGBoost achieved the highest accuracy (R2 = 96.83\%) and lowest MAE/RMSE errors in just 2.08 seconds, outperforming all tested sequential neural models in both accuracy and speed. Although the paper targets monthly demand horizons, it strongly justifies using XGBoost and LightGBM for fast, accurate station demand forecasting in our platform.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{TITLE} & A comprehensive benchmark of machine learning-based algorithms for medium-term electric vehicle charging demand prediction [6] \\
+\hline
+\textbf{AREA OF WORK} & ML Demand Forecasting Benchmark \\
+\hline
+\textbf{DATASET} & 486 EV Charging Stations Dataset \\
+\hline
+\textbf{METHODOLOGY / STRATEGY} & ANOVA and Pearson feature selection combined with gradient boosted trees \\
+\hline
+\textbf{ALGORITHM} & XGBoost, SARIMAX, LSTM, Bi-LSTM, GRU, CNN \\
+\hline
+\textbf{RESULT / METRICS} & ANOVA + XGBoost achieved R2 = 96.83\% and lowest MAE/RMSE in 2.08 s \\
+\hline
+\textbf{ADVANTAGES} & Proves traditional gradient boosting beats heavy neural models in speed and accuracy \\
+\hline
+\textbf{LIMITATIONS} & Evaluates monthly medium-term horizons rather than 15-minute or hourly intervals \\
+\hline
+\textbf{RELEVANCE TO MY PROJECT} & Justifies XGBoost and LightGBM as primary forecasters in Module 7 \\
+\hline
+\textbf{FUTURE PROPOSAL} & Adapt ANOVA/lag feature selection with XGBoost/LightGBM to hourly station demand forecasting \\
+\hline
+\end{tabularx}
+\caption{Summary of Paper 6}
+\label{tab:summary_paper6}
+\end{table}
+
+\subsection{Literature Review Summary}
+Table \ref{tab:overall_summary} presents a comparative synthesis of the reviewed literature alongside our proposed platform.
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}p{2.1cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Paper} & \textbf{Area} & \textbf{Dataset} & \textbf{Algorithm} & \textbf{Advantages} & \textbf{Relation to Proposed Work} \\
+\hline
+Aljohani [1] & EV Energy Optimization & Los Angeles EV Data & MISDP & 35.4\% cost cut, proven convergence & Core foundation for Module 5 Dynamic Programming \\
+\hline
+G\'omez-Quiles et al. [2] & Mathematical Scheduling & 1-Yr Open Prosumer Data & LP + MILP & 42\% cost cut, $<$1 s/day & Mathematical benchmark for Module 5 \\
+\hline
+Guillemin et al. [3] & Cloud EMS Architecture & $>$10,000 Real Sessions & Decoupled OCPI EMS & Separates EMS from CPO & Motivates Spring Boot + FastAPI split \\
+\hline
+Khan et al. [4] & Cloud Storage Optimization & 14k--149k Objects & Rule-Based + Game Theory & 32\%--33\% cost savings, ms runtime & Foundation for Module 6 Rule-Based placement \\
+\hline
+Ostermann \& Haug [5] & Demand Forecasting & Real Station Portfolios & Random Forest, GB & R2 = 0.954, sharp uncertainty bounds & Validates Random Forest \& GB in Module 7 \\
+\hline
+Tolun et al. [6] & Demand Forecasting & 486 EV Stations & ANOVA + XGBoost & R2 = 96.83\% in 2.08 s & Justifies XGBoost \& LightGBM in Module 7 \\
+\hline
+\textbf{Proposed Work} & \textbf{Cloud EV Management, Energy \& Storage Opt.} & \textbf{China 2025 (441k) + Boulder \& Kaggle (Test)} & \textbf{DP + Parquet/Zstd + XGBoost/RF} & \textbf{Unified AWS Free-Tier platform, zero hardware} & \textbf{Integrated 10-module Cloud EV Platform} \\
+\hline
+\end{tabularx}
+\caption{Overall Summary of Literature and Relation to Proposed System}
+\label{tab:overall_summary}
+\end{table}
+
+\paragraph{Evolution of Research}
+EV charging research has evolved from simple First-Come-First-Served (FCFS) chargers toward mathematical optimization (Dynamic Programming and MILP), decoupled cloud EMS architectures, and tree-based ML demand forecasting. Simultaneously, cloud data management has progressed from keeping all logs indefinitely in hot databases toward automated classification and compression.
+
+\paragraph{Identified Research Gaps}
+The literature review reveals four fundamental research gaps:
+\begin{enumerate}
+    \item Single-EV Scope in Optimization: Existing Dynamic Programming [1] and MILP [2] studies primarily target single residential EVs rather than multi-charger public stations with concurrent deadlines and shared capacity limits.
+    \item Lack of Compression in Storage Tiering: Cloud tiering studies [4] omit columnar compression (Parquet + Zstandard) and paid-tier early-deletion penalty avoidance.
+    \item Isolated Forecasting and Scheduling: Many demand forecasting studies [5], [6] stop at prediction metrics without feeding forecasts into a live power scheduler.
+    \item Fragmented Deployment: No reviewed study unifies EV station management, Dynamic Programming energy optimization, free-tier cloud storage optimization, and ML demand forecasting in one hardware-free AWS platform.
+\end{enumerate}
+
+\paragraph{Motivation for Proposed System}
+Our project directly addresses these gaps by building a unified Cloud-Based Smart EV Charging Station Management and Energy Optimization Platform on AWS. It integrates interactive map-based discovery and reservations, Dynamic Programming power scheduling, Rule-Based hot/archive storage optimization with Parquet + Zstandard on AWS S3 Free Tier, and traditional ML demand forecasting (XGBoost, Random Forest, LightGBM, Gradient Boosting) without requiring physical chargers or IoT hardware.
+
+\subsection{Findings and Proposals}
+
+\subsubsection{Findings}
+\begin{enumerate}
+    \item Dynamic Programming and LP/MILP deliver 35\%--42\% electricity cost reductions while enforcing capacity limits.
+    \item Decoupling station operations (Spring Boot) from optimization/ML services (Python FastAPI) improves modularity and scalability.
+    \item Traditional tree-based ensembles (XGBoost and Random Forest) outperform heavier sequential models in both forecasting accuracy (R2 > 0.95) and execution speed.
+    \item Rule-Based hot/archive classification combined with Apache Parquet + Zstandard lossless compression keeps cloud database size compact within AWS Free Tier limits.
+\end{enumerate}
+
+\subsubsection{Proposal}
+\begin{enumerate}
+    \item Train and benchmark traditional ML demand forecasters (XGBoost, Random Forest, LightGBM, Gradient Boosting, Linear Regression) on the 441,077-row China 2025 primary dataset using chronological 80/20 splits.
+    \item Implement a multi-charger Dynamic Programming Energy Optimization engine (Module 5) fed by ML demand forecasts and Time-of-Use tariffs, benchmarked against LP, MILP, FCFS, Equal, Proportional, and Priority baselines.
+    \item Implement a Free-Tier Cloud Storage Optimization engine (Module 6) using Rule-Based hot/archive placement and Parquet + Zstandard compression (PostgreSQL + AWS S3 Standard), keeping billing and audit records lossless.
+    \item Deliver all 10 modules across an Android EV Owner app, a React Web Dashboard, Spring Boot, and FastAPI on AWS.
+\end{enumerate}
 
 % ==============================================================================
 % 3. SYSTEM ANALYSIS
