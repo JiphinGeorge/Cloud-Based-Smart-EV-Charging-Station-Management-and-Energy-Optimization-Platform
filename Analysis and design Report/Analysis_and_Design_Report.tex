@@ -99,7 +99,7 @@ EV owners interact with the Android app to locate local virtual stations on an i
 \clearpage
 \section{Supporting Literature}
 
-\subsection{Literature Review}
+\subsection{Literature Review and Summary}
 A systematic review of contemporary peer-reviewed journal literature (2024--2025) was conducted to evaluate existing methodological frameworks, energy optimization formulations, decoupled cloud charging architectures, cloud storage optimization strategies, and traditional machine learning demand forecasting algorithms.
 
 \paragraph{Paper I}
@@ -336,7 +336,7 @@ ANOVA feature selection combined with XGBoost achieved the highest accuracy (R2 
 \label{tab:summary_paper6}
 \end{table}
 
-\subsection{Literature Review Summary}
+\paragraph{Literature Review Summary}
 Table \ref{tab:overall_summary} presents a comparative synthesis of the reviewed literature alongside our proposed platform.
 
 \begin{table}[H]
@@ -369,7 +369,9 @@ Tolun et al. [6] & Demand Forecasting & 486 EV Stations & ANOVA + XGBoost & R2 =
 \paragraph{Evolution of Research}
 EV charging research has evolved from simple First-Come-First-Served (FCFS) chargers toward mathematical optimization (Dynamic Programming and MILP), decoupled cloud EMS architectures, and tree-based ML demand forecasting. Simultaneously, cloud data management has progressed from keeping all logs indefinitely in hot databases toward automated classification and compression.
 
-\paragraph{Identified Research Gaps}
+\subsection{Findings and Research Gap}
+
+\subsubsection{Identified Research Gaps}
 The literature review reveals four fundamental research gaps:
 \begin{enumerate}
     \item Single-EV Scope in Optimization: Existing Dynamic Programming [1] and MILP [2] studies primarily target single residential EVs rather than multi-charger public stations with concurrent deadlines and shared capacity limits.
@@ -378,25 +380,13 @@ The literature review reveals four fundamental research gaps:
     \item Fragmented Deployment: No reviewed study unifies EV station management, Dynamic Programming energy optimization, free-tier cloud storage optimization, and ML demand forecasting in one hardware-free AWS platform.
 \end{enumerate}
 
-\paragraph{Motivation for Proposed System}
-Our project directly addresses these gaps by building a unified Cloud-Based Smart EV Charging Station Management and Energy Optimization Platform on AWS. It integrates interactive map-based discovery and reservations, Dynamic Programming power scheduling, Rule-Based hot/archive storage optimization with Parquet + Zstandard on AWS S3 Free Tier, and traditional ML demand forecasting (XGBoost, Random Forest, LightGBM, Gradient Boosting) without requiring physical chargers or IoT hardware.
-
-\subsection{Findings and Proposals}
-
-\subsubsection{Findings}
+\subsubsection{Key Findings and Motivation}
+Our project directly addresses these gaps by building a unified Cloud-Based Smart EV Charging Station Management and Energy Optimization Platform on AWS. Based on the reviewed literature:
 \begin{enumerate}
     \item Dynamic Programming and LP/MILP deliver 35\%--42\% electricity cost reductions while enforcing capacity limits.
     \item Decoupling station operations (Spring Boot) from optimization/ML services (Python FastAPI) improves modularity and scalability.
-    \item Traditional tree-based ensembles (XGBoost and Random Forest) outperform heavier sequential models in both forecasting accuracy (R2 > 0.95) and execution speed.
+    \item Traditional tree-based ensembles (XGBoost and Random Forest) outperform heavier sequential models in both forecasting accuracy (R2 $>$ 0.95) and execution speed.
     \item Rule-Based hot/archive classification combined with Apache Parquet + Zstandard lossless compression keeps cloud database size compact within AWS Free Tier limits.
-\end{enumerate}
-
-\subsubsection{Proposal}
-\begin{enumerate}
-    \item Train and benchmark traditional ML demand forecasters (XGBoost, Random Forest, LightGBM, Gradient Boosting, Linear Regression) on the 441,077-row China 2025 primary dataset using chronological 80/20 splits.
-    \item Implement a multi-charger Dynamic Programming Energy Optimization engine (Module 5) fed by ML demand forecasts and Time-of-Use tariffs, benchmarked against LP, MILP, FCFS, Equal, Proportional, and Priority baselines.
-    \item Implement a Free-Tier Cloud Storage Optimization engine (Module 6) using Rule-Based hot/archive placement and Parquet + Zstandard compression (PostgreSQL + AWS S3 Standard), keeping billing and audit records lossless.
-    \item Deliver all 10 modules across an Android EV Owner app, a React Web Dashboard, Spring Boot, and FastAPI on AWS.
 \end{enumerate}
 
 % ==============================================================================
@@ -422,9 +412,65 @@ The proposed cloud-based platform overcomes these limitations by uniting station
     \item Intelligent Power Scheduling: Dynamic Programming allocates power across active sessions to reduce peak demand and Time-of-Use electricity costs with zero station capacity violations.
     \item Predictive Visibility: Traditional ML models (XGBoost, Random Forest, LightGBM, Gradient Boosting) forecast upcoming station demand from temporal, site-type, weather, and tariff features.
     \item Cost-Free Cloud Storage Optimization: Columnar Apache Parquet + Zstandard compression and Rule-Based hot/archive placement offload aged telemetry to free-tier AWS S3 Standard while keeping billing/audit records lossless in PostgreSQL.
-    \item Interactive Map & Multi-Role Access: Supports EV owners (Android), station operators, administrators, and maintenance staff (React web dashboard) with conflict-free reservations and fault workflows.
+    \item Interactive Map \& Multi-Role Access: Supports EV owners (Android), station operators, administrators, and maintenance staff (React web dashboard) with conflict-free reservations and fault workflows.
     \item Hardware-Free Validation: Operates entirely in software and validates performance on real-world EV charging datasets.
 \end{itemize}
+
+\subsubsection{Dataset / Input Data Analysis}
+To evaluate demand forecasting, Dynamic Programming power scheduling, and cloud storage optimization without physical chargers or IoT hardware, the system uses the High-Resolution EV Charging Dataset (China, 2025) as the primary training and core benchmarking dataset, while keeping the Municipal Public Charging Dataset (Boulder, CO) and Kaggle Synthetic Dataset strictly separated for external validation and optimizer stress testing.
+
+\subsubsection{Description and Characteristics of the Dataset}
+The primary dataset (Figshare / \textit{Scientific Data}, DOI: \texttt{10.6084/m9.figshare.28182251.v3}) comprises three linked files: \texttt{Charging\_Data.csv} (gb18030 encoding, zero missing values), \texttt{Time-of-use\_Price.csv} (7 daily tariff periods in Yuan/kWh), and \texttt{Weather\_Data.csv} (daily district temperature, relative humidity, and precipitation). Key attributes span anonymized user and post IDs, 13 site categories (\texttt{Location Information}), 3 urban districts (\texttt{District Name}), 4 session/payment timestamps, energy delivered (\texttt{Transaction power/kwh}), billing amounts, weather readings, and 7 binary session-termination/fault flags.
+
+\subsubsection{Dataset Size, Structure and Class Distribution}
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Dataset} & \textbf{Size (Rows $\times$ Cols)} & \textbf{Targets \& Class Distribution} \\
+\hline
+High-Resolution EV Charging (China, 2025) — Primary & 441,077 $\times$ 24 (+ 7 tariff, 2,232 weather) & Target: \texttt{Transaction power/kwh}. Binary flags: \texttt{is\_full\_charge} (203,201), \texttt{is\_user\_stop} (155,942), \texttt{is\_abnormal} (81,934), \texttt{is\_nonsystem\_fault} (41,278), \texttt{is\_EV\_fault} (20,365), \texttt{is\_other\_fault} (20,114), \texttt{is\_system\_issue} (177). \\
+\hline
+Municipal Public Charging (Boulder, CO) — External Test & 148,136 $\times$ 17 & Target: \texttt{Energy\_\_kWh\_} and parking slack (\texttt{Total\_Duration} $-$ \texttt{Charging\_Time}); \texttt{Port\_Type} classes. \\
+\hline
+Synthetic Stress-Test (Kaggle) — Stress Test Only & 8,354 $\times$ 27 & Target: \texttt{charging\_demand}; Priority classes: \texttt{Low}, \texttt{Medium}, \texttt{High}; SOC \& queue fields. \\
+\hline
+\end{tabularx}
+\caption{Dataset Size, Structure and Class Distribution}
+\label{tab:dataset_dist}
+\end{table}
+
+\subsubsection{Data Preprocessing Requirements}
+As implemented in \texttt{Data\_Preprocessing.ipynb}, preprocessing executes six mandatory steps: (1) strip trailing tab (\texttt{\textbackslash t}) whitespace from string and timestamp fields; (2) parse \texttt{Order creation time}, \texttt{Start Time}, \texttt{End Time}, and \texttt{Payment time} into datetime objects and drop 5 rows with non-positive duration (leaving 441,072 valid records); (3) separate normal sessions (\texttt{is\_abnormal == 0}, 359,143 rows) from fault-interrupted sessions so hardware faults do not distort demand forecasts; (4) map Time-of-Use prices and engineer temporal features (\texttt{hour}, \texttt{day\_of\_week}, \texttt{is\_weekend}, \texttt{month}); (5) aggregate hourly demand by \texttt{Location Information} with lag features (\texttt{lag\_1h}, \texttt{lag\_24h}, \texttt{roll\_24h}) using a strict chronological 80/20 split; and (6) benchmark Apache Parquet + Zstandard lossless compression against raw CSV.
+
+\subsubsection{Data Visualization / Exploratory Analysis}
+Exploratory visualizations generated from \texttt{Charging\_Data.csv} reveal clear right-skewed session energy/duration distributions, strong weekday vs. weekend hourly arrival peaks, distinct demand volumes across the 13 site categories and 3 districts, and a strong negative correlation ($r = -0.391$) between \texttt{is\_abnormal} and \texttt{Transaction power/kwh}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{EDA diagrams/01_energy_and_duration_distributions.png}
+\caption{Distribution of Energy Delivered (kWh) and Session Duration (Minutes)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{EDA diagrams/02_location_and_district_distributions.png}
+\caption{Charging Session Distribution by Location Category and District}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{EDA diagrams/03_hourly_weekday_vs_weekend_demand.png}
+\caption{Hourly Arrival Counts and Total kWh Demand (Weekday vs. Weekend)}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{EDA diagrams/04_abnormal_vs_normal_and_weather_correlation.png}
+\caption{Normal vs. Abnormal Energy Distribution and Weather Correlation}
+\end{figure}
 
 \subsection{Requirement Analysis}
 
@@ -459,6 +505,39 @@ The platform implements 10 core functional modules:
     \item EV Owner: Uses the Android app to discover stations on the interactive map, reserve slots, start/stop charging sessions, view live SOC/ETA, and access Time-of-Use invoices and notifications.
     \item Maintenance Staff: Accesses assigned stations and fault alerts only; marks faulty chargers under maintenance, records repair details, and requests restoration without access to tariffs, billing, or energy policies.
 \end{itemize}
+
+\begin{table}[H]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{4.8cm}|X|X|X|X|}
+\hline
+\textbf{Module} & \textbf{Admin} & \textbf{Operator} & \textbf{EV Owner} & \textbf{Maint. Staff} \\
+\hline
+1. Authentication \& User Mgmt & Full & Own / Team & Own & Own \\
+\hline
+2. Charging Station Mgmt & Approve / All & Assigned & None & Status Only \\
+\hline
+3. Station Discovery \& Map & Map View & Map View & Full Booking & Assigned Map \\
+\hline
+4. Charging Session Mgmt & None & Monitor & Full Control & None \\
+\hline
+5. Energy Optimization (DP) & Policies & Station & None & None \\
+\hline
+6. Cloud Storage Optimization & Full & None & None & None \\
+\hline
+7. ML Demand Forecasting & Global & Station & None & None \\
+\hline
+8. Billing \& Payment Mgmt & Reports & Station & Own Invoices & None \\
+\hline
+9. Analytics \& Monitoring & Global & Station & History & Faults / Tasks \\
+\hline
+10. Notification Management & All Alerts & Station & Personal & Fault Alerts \\
+\hline
+\end{tabularx}
+\caption{Role-Based Module Access Control Matrix}
+\label{tab:role_matrix}
+\end{table}
 
 \subsection{Feasibility Analysis}
 
@@ -537,7 +616,7 @@ Clients authenticate via HTTPS REST (`/api/auth/login`) and receive a signed JWT
     \item Charging Station Management: Validates station coordinates, connector power ratings, maximum feeder capacity (kW), and Time-of-Use tariff intervals; supports Maintenance Staff status transitions (`AVAILABLE`, `UNDER_MAINTENANCE`, `FAULT`).
     \item Station Discovery and Reservation: Filters stations by location, connector type, and live availability; enforces atomic time-slot overlap checks before confirming bookings.
     \item Charging Session Management: Tracks session state transitions (`RESERVED`, `ACTIVE`, `PAUSED`, `COMPLETED`), integrates interval kWh delivered, updates current SOC, and computes ETA dynamically.
-    \item Energy Optimization using Dynamic Programming: Discretizes the scheduling horizon into 15-minute slots; models state as remaining energy needed per active EV and action as allocated kW; minimizes Time-of-Use electricity cost and peak demand while enforcing station capacity and departure deadlines; benchmarks against LP, MILP, FCFS, Equal, Proportional, and Priority baselines.
+    \item Energy Optimization using Dynamic Programming: Discretizes the scheduling horizon into 15-minute slots ($t = 0, 1, \dots, T-1$). The state $s_t$ tracks each active EV's remaining energy needed (current SOC vs. target SOC) and remaining stay duration before departure; the action $a_t$ chooses allocated power $P_{i,t}$ (kW) per charger. Using Bellman's Principle of Optimality, the solver minimizes total Time-of-Use electricity cost and peak station load while strictly enforcing zero station capacity violations ($\sum_i P_{i,t} \le P_{\text{station,max}}$), individual charger limits, and departure deadlines. Results are benchmarked against LP, MILP, FCFS, Equal, Proportional, and Priority baselines.
     \item Cloud Storage Optimization: Applies Rule-Based classification (evaluating record age, size, and category) to separate hot/billing data (kept lossless in PostgreSQL) from aged routine telemetry, converting the latter into Zstandard-compressed Apache Parquet files stored in AWS S3 Standard Free Tier.
     \item ML-Based Demand Forecasting: Extracts temporal, site-type, lag, weather, and tariff features; serves predictions from the best benchmarked tree model (XGBoost / Random Forest / LightGBM / Gradient Boosting) alongside MAE, RMSE, $R^2$, and MAPE metrics.
     \item Billing and Payment Management: Computes energy cost per Time-of-Use interval plus service fee, generates itemized invoices, and records simulated payment settlements.
@@ -552,6 +631,12 @@ The end-to-end pipeline begins with the four user roles authenticating through C
 
 \subsubsection{Entity-Relationship Diagram / Data Model}
 The relational data model connects core operational entities in PostgreSQL: `users` (1:N) manages `charging_stations` (1:N) containing `chargers` and `tariff_plans`; EV owners (`users`) create `reservations` and `charging_sessions` on `chargers`; each session produces `energy_schedules` (computed by Dynamic Programming) and an `invoices` record; faulty chargers generate `maintenance_tickets`; and background archival jobs log compressed S3 objects in `storage_archives`, while events are tracked in `notifications` and `audit_logs`.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{er_diagram.png}
+\caption{Entity-Relationship (ER) Data Model}
+\end{figure}
 
 \subsubsection{Database Schema}
 \begin{longtable}{|p{3.6cm}|p{5.0cm}|p{6.1cm}|}
