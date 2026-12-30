@@ -1,0 +1,302 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=1in,headheight=28pt]{geometry}
+\usepackage{mathptmx}
+\usepackage{setspace}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\onehalfspacing
+\titleformat{\section}{\fontsize{16}{20}\selectfont\bfseries}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\fontsize{14}{18}\selectfont\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\fontsize{12}{16}\selectfont\bfseries}{\thesubsubsection}{0.6em}{}
+\setlist[itemize]{leftmargin=1.5em, itemsep=3pt, topsep=4pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=3pt, topsep=4pt}
+
+% Front-matter page style (Roman page number at bottom right, no header)
+\fancypagestyle{frontstyle}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \renewcommand{\footrulewidth}{0.5pt}
+    \fancyfoot[L]{\small Department of Computer Applications}
+    \fancyfoot[R]{\small \thepage}
+}
+
+% Main-body page style (Project Name top right + line, Dept bottom left + Page # bottom right + line)
+\fancypagestyle{mainstyle}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0.5pt}
+    \renewcommand{\footrulewidth}{0.5pt}
+    \fancyhead[R]{\footnotesize Cloud-Based Smart EV Charging Station Management and Energy Optimization Platform}
+    \fancyfoot[L]{\small Department of Computer Applications}
+    \fancyfoot[R]{\small \thepage}
+}
+
+\begin{document}
+
+% ==============================================================================
+% TITLE PAGE
+% ==============================================================================
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\large\bfseries INITIAL PROJECT REPORT \par}
+\vspace{0.8cm}
+{\LARGE\bfseries Cloud-Based Smart EV Charging Station Management and Energy Optimization Platform \par}
+\vspace{1.5cm}
+
+{\large Submitted in partial fulfillment of the requirements for the Cloud-Based Project \par}
+\vspace{1.8cm}
+
+{\large
+\textbf{Submitted By:} \\
+Jiphin George \\
+Reg. No.: MAC25MCA-2033 \par
+}
+\vspace{1.2cm}
+
+{\large
+\textbf{Project Guide:} \\
+Prof. Nisha Markose \par
+}
+\vfill
+{\large December 2026 \par}
+\end{titlepage}
+
+% ==============================================================================
+% FRONT MATTER
+% ==============================================================================
+\pagenumbering{roman}
+\pagestyle{frontstyle}
+
+\begin{center}
+{\fontsize{16}{20}\selectfont\bfseries ACKNOWLEDGEMENT}
+\end{center}
+\addcontentsline{toc}{section}{ACKNOWLEDGEMENT}
+I express my sincere gratitude to my project guide, Prof. Nisha Markose, for her continuous guidance, constructive feedback, and academic support throughout the problem formulation, literature review, and system analysis phases of this project. I also thank the department faculty, peers, and open-data contributors whose research datasets and published studies provided a strong foundation for this work.
+
+\newpage
+\begin{center}
+{\fontsize{16}{20}\selectfont\bfseries ABSTRACT}
+\end{center}
+\addcontentsline{toc}{section}{ABSTRACT}
+Rapid adoption of electric vehicles (EVs) has increased operational pressure on public charging stations and local power distribution networks. When multiple EVs charge simultaneously without intelligent coordination, stations experience severe peak electricity demand spikes, high utility demand-charge penalties, feeder capacity overloads, and long waiting times for drivers. Meanwhile, station operators lack predictive visibility into upcoming charging demand, and continuous session logs, power-allocation records, and operational analytics rapidly inflate hot cloud database storage expenses.
+
+This project presents a Cloud-Based Smart EV Charging Station Management and Energy Optimization Platform deployed on Amazon Web Services (AWS). The platform integrates four role-based user interfaces (an Android application for EV owners and a React web dashboard for administrators, station operators, and maintenance staff) with a Java Spring Boot backend, a Python FastAPI intelligence service, and cloud PostgreSQL and AWS S3 Free Tier storage. Its core modules include map-based station discovery and conflict-free slot reservation, charging session management, Energy Optimization using Dynamic Programming (benchmarked against Linear Programming, MILP, and heuristic baselines), Free-Tier Cloud Storage Optimization combining Apache Parquet + Zstandard lossless compression with Rule-Based hot/archive placement, and Machine Learning-Based Demand Forecasting using traditional tree-based ensembles (XGBoost, Random Forest, LightGBM, and Gradient Boosting). The system is evaluated entirely through software using real-world EV charging datasets (441,077 records from the High-Resolution EV Charging Dataset as the primary training source, alongside Boulder, CO and synthetic stress-test datasets reserved strictly for testing).
+
+\newpage
+\pagenumbering{arabic}
+\pagestyle{mainstyle}
+
+% ==============================================================================
+% 1. INTRODUCTION
+% ==============================================================================
+\section{INTRODUCTION}
+
+\subsection{Background of the Project}
+The global shift toward electric mobility is accelerating demand for accessible, reliable, and cost-efficient public EV charging infrastructure. Modern EV charging networks must serve multiple stakeholders simultaneously: EV owners seeking convenient station discovery, transparent Time-of-Use pricing, and predictable charging completion times; station operators managing charger availability, station power limits, and electricity tariffs; maintenance staff resolving hardware and communication faults; and platform administrators overseeing system-wide operations and cloud infrastructure costs.
+
+Managing such infrastructure purely through isolated or static software tools is no longer sufficient. Cloud computing enables centralized, real-time coordination across mobile and web clients, while traditional machine learning and mathematical optimization provide the intelligence required to forecast station load, schedule charging power dynamically, and manage growing operational data volumes economically.
+
+\subsection{Problem Statement}
+Uncontrolled EV charging and naive cloud data management create the following critical operational challenges:
+\begin{itemize}
+    \item Peak Demand Spikes and Utility Penalties: Simultaneous charging by multiple EVs creates sharp peak load spikes that increase electricity costs and demand charges.
+    \item Station Capacity Overloads and Waiting Uncertainty: Without dynamic power allocation, stations risk exceeding feeder capacity limits while EV owners face long waiting times and uncertain charger availability.
+    \item Lack of Demand Visibility: Station operators lack accurate short-term forecasts of upcoming charging demand to plan capacity and balance charging speed against Time-of-Use tariffs.
+    \item Growing Cloud Storage Overhead: Continuous charging session records, power-allocation logs, and fault histories rapidly bloat active relational databases and increase cloud storage expenditure.
+    \item Hardware Dependency and Fragmentation: Existing academic solutions often address either energy scheduling using expensive IoT hardware or cloud storage management in isolation.
+\end{itemize}
+
+\subsection{Objectives}
+The primary objective of this project is to design, implement, and evaluate a centralized, software-only cloud-based EV charging management platform with intelligent energy and cloud storage optimization. The specific objectives are:
+\begin{enumerate}
+    \item To implement secure JWT-based authentication and role-based access control (RBAC) for Administrators, Station Operators, EV Owners, and Maintenance Staff.
+    \item To provide EV owners with an Android application featuring interactive map-based station discovery, conflict-free slot reservation, live session monitoring, and Time-of-Use invoices.
+    \item To provide station operators, administrators, and maintenance staff with a React web dashboard for station configuration, fault/maintenance tracking, and operational analytics.
+    \item To develop an Energy Optimization module using Dynamic Programming that minimizes peak electricity demand and charging costs while respecting station capacity limits and departure deadlines.
+    \item To implement a free-tier Cloud Storage Optimization engine combining Apache Parquet + Zstandard lossless compression and Rule-Based hot/archive placement (PostgreSQL and free-tier AWS S3 Standard) while protecting billing and audit records.
+    \item To train and benchmark traditional ML demand forecasting models (XGBoost, Random Forest, LightGBM, Gradient Boosting, and Linear Regression baseline) using real-world EV charging data.
+    \item To deliver real-time monitoring, automated comparison reports for users, and event-driven notifications across an AWS-deployed cloud architecture.
+\end{enumerate}
+
+\subsection{Scope of the Project}
+The project covers the complete software lifecycle of a cloud-deployed EV charging management and optimization platform:
+\begin{itemize}
+    \item User Clients: An Android mobile app (Kotlin) for EV owners and a responsive web dashboard (React + TypeScript + Leaflet/OpenStreetMap) for operators, administrators, and maintenance staff.
+    \item Backend and Intelligence Services: A Java Spring Boot REST API server integrated with a Python FastAPI service hosting Dynamic Programming optimization, storage compression/archival, and ML demand forecasting.
+    \item Hardware-Free Evaluation: All charging stations, sessions, power schedules, and fault workflows are managed in software and validated using real-world datasets (441,077 China 2025 records for primary training, plus 148,136 Boulder, CO records and 8,354 Kaggle synthetic records reserved strictly for testing). Physical EV chargers and IoT sensors are outside the project scope.
+    \item Free-Tier Cloud Deployment: Deployment on AWS (EC2, PostgreSQL on RDS/EC2, AWS S3 Standard Free Tier, IAM, and CloudWatch).
+\end{itemize}
+
+\subsection{Overview of the Proposed Cloud-Based System}
+The proposed platform unifies 10 modular subsystems into an integrated cloud architecture: (1) Authentication and User Management, (2) Charging Station Management, (3) Station Discovery and Reservation (with interactive map view), (4) Charging Session Management, (5) Energy Optimization using Dynamic Programming, (6) Cloud Storage Optimization, (7) ML-Based Demand Forecasting, (8) Billing and Payment Management, (9) Analytics and Monitoring, and (10) Notification Management.
+
+EV owners interact with the Android app to locate local virtual stations on an interactive map, reserve slots, and monitor sessions. Spring Boot persists operational state in cloud PostgreSQL and invokes Python FastAPI to compute ML demand forecasts and Dynamic Programming power schedules. Aged non-critical telemetry is periodically compressed into Parquet + Zstandard archives and offloaded to free-tier AWS S3 Standard, while critical billing and audit records remain lossless in PostgreSQL.
+
+% ==============================================================================
+% 2. SUPPORTING LITERATURE
+% ==============================================================================
+\section{SUPPORTING LITERATURE}
+
+\subsection{Literature Review and Summary}
+Six peer-reviewed journal papers published between 2024 and 2025 were reviewed across four core areas: Dynamic Programming and mathematical EV energy optimization, cloud EMS architecture, cloud storage optimization, and traditional ML-based EV demand prediction.
+
+\begin{longtable}{|p{0.6cm}|p{3.0cm}|p{2.7cm}|p{2.9cm}|p{5.5cm}|}
+\hline
+Sl. No. & Title & Year / Journal / Publisher & Methodology & Summary (Metrics, Advantage, Disadvantage) \\
+\hline
+\endfirsthead
+\hline
+Sl. No. & Title & Year / Journal / Publisher & Methodology & Summary (Metrics, Advantage, Disadvantage) \\
+\hline
+\endhead
+1 & Multilayer Iterative Stochastic Dynamic Programming for Optimal Energy Management of Residential Loads with Electric Vehicles & 2024 / Int. J. Energy Research (Art. 6842580) / Wiley & Multilayer Iterative Stochastic Dynamic Programming (MISDP) optimizing Q-functions over 24-h cycles. & Result: Cut weekly electricity cost by 35.4\% on Los Angeles data, beating PSO (24.1\%) and Dual Q-learning (29.2\%).\newline Advantage: Proven convergence, models charger efficiency and battery wear, and runs cleanly in Python.\newline Disadvantage: Single home EV at hourly steps; requires extension to multi-EV stations. \\
+\hline
+2 & Minimum-time MILP-based EV charging scheduling for prosumers & 2025 / Int. J. Electr. Power Energy Syst. (172:111293) / Elsevier & Chained Minimum-Cost LP + Minimum-Time MILP (MT-MILP) with cost-overrun factor $X$. & Result: Cut annual electricity cost by 42\% (EUR 385 vs. 663.5) while halving charging time (5.02 h to 2.79 h) in $<$1 s/day.\newline Advantage: Exact global optimum with a simple cost-vs-speed slider and open real-world data.\newline Disadvantage: Primary model is single-charger residential and assumes perfect forecasts. \\
+\hline
+3 & Electrical Vehicle Smart Charging Using the Open Charge Point Interface (OCPI) Protocol & 2024 / Energies (17(12):2873) / MDPI & Decoupled cloud EMS (SCSP) and operator (CPO) architecture via OCPI + Digital Twin. & Result: Validated across $>$10,000 real sessions in France and Spain; raised solar self-production to 56\% avg (up to 95\%).\newline Advantage: Cleanly separates optimization logic from station management and enforces breaker limits.\newline Disadvantage: Focuses on system architecture rather than detailed solver benchmarks. \\
+\hline
+4 & Cloud storage tier optimization through storage object classification & 2024 / Computing (106:3389--3418) / Springer & Rule-Based logarithmic scoring + Bayesian Game Theory 4-tier object classification. & Result: Cut cloud storage costs by 32\%--33\% vs. keeping all files in Premium storage across 14k--149k objects; RB runs in milliseconds.\newline Advantage: Works across realistic cloud storage tiers and maps directly to AWS S3.\newline Disadvantage: Excludes migration/early-deletion fees, compression, and ML access prediction. \\
+\hline
+5 & Probabilistic forecast of electric vehicle charging demand: analysis of different aggregation levels and energy procurement & 2024 / Energy Informatics (7:13) / Springer & Traditional tree ensembles (Random Forest, AdaBoost, Bagging, Gradient Boosting) with walk-forward validation. & Result: Tree ensembles beat neural network models, reaching $R^2 = 0.954$ (RF) and cutting balancing energy by 20\%.\newline Advantage: Delivers sharper uncertainty bounds and scales cleanly from single stations to regional portfolios.\newline Disadvantage: Small single stations (3--4 chargers) remain harder to predict than aggregated groups. \\
+\hline
+6 & A comprehensive benchmark of machine learning-based algorithms for medium-term electric vehicle charging demand prediction & 2025 / The Journal of Supercomputing (81:475) / Springer & ANOVA \& Pearson feature selection + XGBoost benchmarked against SARIMAX and neural nets. & Result: ANOVA + XGBoost achieved best accuracy ($R^2 = 96.83\%$) and lowest errors in 2.08 s across 486 stations.\newline Advantage: Proves traditional tree boosting beats heavy models in both accuracy and speed.\newline Disadvantage: Forecasts monthly demand rather than 15-minute station intervals. \\
+\hline
+\end{longtable}
+
+\subsection{Findings and Research Gap}
+Reviewing the selected literature reveals the following key findings and gaps:
+\begin{itemize}
+    \item Single-EV vs. Multi-Charger Stations: Existing Dynamic Programming [1] and MILP [2] studies focus primarily on single residential EVs; extending Dynamic Programming to multi-charger public stations with concurrent departure deadlines and shared capacity limits is essential.
+    \item Decoupled Cloud EMS Architecture: Guillemin et al. [3] demonstrate that separating station/session management from the optimization engine improves scalability and enforces grid limits cleanly.
+    \item Storage Compression + Free-Tier Placement: Khan et al. [4] achieve 32\%--33\% storage cost savings via Rule-Based classification across cloud tiers, but omit columnar compression (Parquet + Zstandard) and paid-tier penalty avoidance. Combining Rule-Based hot/archive classification with Parquet + Zstandard enables substantial storage reduction within AWS Free Tier limits.
+    \item Traditional Tree Models Excel in Demand Forecasting: Both Ostermann \& Haug [5] and Tolun et al. [6] establish that Random Forest and XGBoost outperform heavier sequential models in accuracy and speed, making them ideal for feeding short-term forecasts into our Dynamic Programming energy optimizer.
+    \item Lack of Unified Platforms: No reviewed study integrates EV charging management, Dynamic Programming energy optimization, ML demand forecasting, and cloud storage optimization into one cohesive software-only AWS platform.
+\end{itemize}
+
+% ==============================================================================
+% 3. SYSTEM ANALYSIS
+% ==============================================================================
+\section{SYSTEM ANALYSIS}
+
+\subsection{Analysis of the Existing System}
+Conventional EV charging management systems typically operate as basic booking and billing portals. Chargers deliver power on a First-Come-First-Served (FCFS) or fixed equal-split basis without considering upcoming station demand, Time-of-Use tariff schedules, or individual vehicle departure deadlines. Operational telemetry and session logs are stored indefinitely in a single relational database without automated compression or archival.
+
+\subsubsection{Limitations of the Existing System}
+\begin{itemize}
+    \item Uncoordinated simultaneous charging triggers high peak power demand and utility demand penalties.
+    \item Static power allocation leads to capacity violations or delayed completion for urgent EV departures.
+    \item Absence of demand forecasting prevents proactive load balancing ahead of peak periods.
+    \item Unoptimized database retention inflates cloud storage consumption and slows operational queries.
+    \item Many research prototypes depend on physical IoT hardware, limiting reproducibility and low-cost cloud deployment.
+\end{itemize}
+
+\subsection{Analysis of the Proposed System and Its Advantages}
+The proposed cloud-based platform overcomes these limitations by uniting station operations with mathematical optimization, ML forecasting, and storage optimization:
+\begin{itemize}
+    \item Intelligent Power Scheduling: Dynamic Programming allocates power across active sessions to reduce peak demand and Time-of-Use electricity costs with zero station capacity violations.
+    \item Predictive Visibility: Traditional ML models (XGBoost, Random Forest, LightGBM, Gradient Boosting) forecast upcoming station demand from temporal, site-type, weather, and tariff features.
+    \item Cost-Free Cloud Storage Optimization: Columnar Apache Parquet + Zstandard compression and Rule-Based hot/archive placement offload aged telemetry to free-tier AWS S3 Standard while keeping billing/audit records lossless in PostgreSQL.
+    \item Interactive Map & Multi-Role Access: Supports EV owners (Android), station operators, administrators, and maintenance staff (React web dashboard) with conflict-free reservations and fault workflows.
+    \item Hardware-Free Validation: Operates entirely in software and validates performance on real-world EV charging datasets.
+\end{itemize}
+
+\subsection{Requirement Analysis}
+
+\subsubsection{Functional Requirements}
+The platform implements 10 core functional modules:
+\begin{enumerate}
+    \item Authentication and User Management: User registration, JWT login, role-based access control, profile management, and audit logging.
+    \item Charging Station Management: Virtual station registration, local coordinates, charger/connector setup, maximum capacity limits, Time-of-Use tariffs, and maintenance status updates.
+    \item Station Discovery and Reservation: Interactive all-station map view, filtering, live availability checking, slot reservation/cancellation, and conflict prevention.
+    \item Charging Session Management: Session lifecycle control (start, pause, resume, stop), live State of Charge (SOC), kWh delivered, ETA calculation, and history.
+    \item Energy Optimization using Dynamic Programming: Multi-slot power scheduling minimizing electricity cost and peak demand within capacity and deadline constraints, benchmarked against LP, MILP, FCFS, Equal, Proportional, and Priority baselines.
+    \item Cloud Storage Optimization: Parquet + Zstandard compression and Rule-Based hot/archive placement across PostgreSQL and free-tier AWS S3 Standard, protecting billing/audit data.
+    \item ML-Based Demand Forecasting: Station load prediction (XGBoost, Random Forest, LightGBM, Gradient Boosting, Linear Regression baseline) evaluated via MAE, RMSE, $R^2$, and MAPE.
+    \item Billing and Payment Management: Energy and Time-of-Use billing, cost estimation, invoice generation, simulated payment processing, and revenue reports.
+    \item Analytics and Monitoring: Real-time dashboards comparing optimized vs. unoptimized charging, demand forecasts, storage savings, fault/maintenance tracking, and automated comparison reports for users.
+    \item Notification Management: Automated alerts for reservations, session events, charger availability, faults, maintenance tasks, and billing updates.
+\end{enumerate}
+
+\subsubsection{Non-Functional Requirements}
+\begin{itemize}
+    \item Security: Stateless JWT authentication, password hashing, HTTPS transport, and strict role-based endpoint authorization.
+    \item Performance & Responsiveness: Sub-second REST API responses for map/reservation queries and fast optimization/forecast execution via FastAPI.
+    \item Data Integrity: Lossless preservation of all billing, invoice, and audit records in PostgreSQL.
+    \item Scalability & Modularity: Decoupled Spring Boot and FastAPI microservices containerized via Docker for independent scaling.
+    \item Reliability: CloudWatch monitoring, structured logging, and durable S3 object storage.
+\end{itemize}
+
+\subsubsection{User Roles and Access Requirements}
+\begin{itemize}
+    \item Platform Administrator: Manages users, approves stations, configures system policies, monitors optimization/storage performance, and views global analytics and audit logs.
+    \item Charging Station Operator: Manages assigned stations, chargers, power capacity limits, and Time-of-Use tariffs; monitors live sessions, energy schedules, demand forecasts, revenue, and assigns maintenance tasks.
+    \item EV Owner: Uses the Android app to discover stations on the interactive map, reserve slots, start/stop charging sessions, view live SOC/ETA, and access Time-of-Use invoices and notifications.
+    \item Maintenance Staff: Accesses assigned stations and fault alerts only; marks faulty chargers under maintenance, records repair details, and requests restoration without access to tariffs, billing, or energy policies.
+\end{itemize}
+
+\subsection{Feasibility Analysis}
+
+\subsubsection{Technical Feasibility}
+All required technologies—Java Spring Boot, React + TypeScript, Kotlin Android, Python FastAPI, Scikit-learn, XGBoost, LightGBM, PyArrow, Zstandard, PostgreSQL, and Docker—are mature, open-source, and well-supported. The team has full access to real-world EV charging datasets (441,077 China 2025 records; 148,136 Boulder, CO records) and synthetic stress-test data (8,354 Kaggle records) for rigorous validation without physical hardware.
+
+\subsubsection{Operational Feasibility}
+The web dashboard and Android application use familiar, intuitive workflows (interactive map pins, role-specific dashboards, automated alerts, and downloadable comparison reports), making adoption straightforward for EV owners, operators, administrators, and maintenance staff.
+
+\subsubsection{Economic Feasibility}
+The system is designed for zero or minimal infrastructure cost: it uses open-source frameworks, free OpenStreetMap/Leaflet mapping (avoiding paid map API quotas), public open datasets, and AWS Free Tier resources (EC2, RDS/PostgreSQL, and 5 GB AWS S3 Standard Free Tier), avoiding paid S3 Standard-IA/Glacier storage fees and physical IoT hardware expenses.
+
+\subsection{Cloud Platform and Service Model Selection}
+
+\subsubsection{Selected Cloud Provider / Platform and Justification}
+Amazon Web Services (AWS) is selected as the cloud platform because it provides:
+\begin{itemize}
+    \item Free Tier eligibility for compute (Amazon EC2), managed relational database (Amazon RDS for PostgreSQL / containerized PostgreSQL), and object storage (Amazon S3 Standard — 5 GB free).
+    \item Enterprise-grade identity and access management (AWS IAM) and centralized monitoring (Amazon CloudWatch).
+    \item Direct compatibility with the project's Cloud Storage Optimization benchmarks (Parquet + Zstandard archival to S3).
+\end{itemize}
+
+\subsubsection{Cloud Service and Deployment Model}
+\begin{itemize}
+    \item Service Model: A hybrid IaaS + PaaS model—using AWS EC2 (IaaS) to host Dockerized Spring Boot, FastAPI, and React services, alongside managed Amazon RDS (PostgreSQL) and Amazon S3 (PaaS) for database and object storage.
+    \item Deployment Model: Public Cloud deployment on AWS, enabling ubiquitous access from EV owners' Android devices and operators' web browsers.
+\end{itemize}
+
+\subsection{System Environment and Resource Requirements}
+
+\subsubsection{Software and Development Environment}
+\begin{itemize}
+    \item Mobile Client: Android Studio, Kotlin, Retrofit, OpenStreetMap / Google Maps.
+    \item Web Dashboard: React, TypeScript, Tailwind CSS, Recharts / Chart.js, Leaflet / OpenStreetMap.
+    \item Backend API: Java, Spring Boot, Spring Security (JWT + RBAC), Spring Data JPA, WebSocket / SSE.
+    \item ML & Optimization Engine: Python, FastAPI, Pandas, NumPy, Scikit-learn, XGBoost, LightGBM, SciPy, PyArrow, Zstandard.
+    \item Database, Cloud & DevOps: PostgreSQL, AWS EC2, AWS RDS, AWS S3 (Standard Free Tier), AWS IAM, CloudWatch, Docker, Docker Compose, Git/GitHub.
+\end{itemize}
+
+\subsubsection{Required Cloud Compute, Storage and Networking Resources}
+\begin{itemize}
+    \item Compute: AWS EC2 instance (e.g., \texttt{t2.micro} / \texttt{t3.small} Free Tier eligible, 1--2 vCPU, 1--2 GB RAM) running Docker Compose for backend, FastAPI, and web containers.
+    \item Storage: Managed PostgreSQL (RDS Free Tier or EC2 volume, up to 20 GB) for hot operational and billing data, plus AWS S3 Standard (5 GB Free Tier) for compressed Parquet + Zstandard telemetry archives.
+    \item Networking: AWS VPC with Security Groups restricting database/FastAPI ports internally, exposing HTTPS/REST (`443`/`80`) and WebSocket/SSE endpoints to Android and Web clients.
+\end{itemize}
+
+% ==============================================================================
+% 8. REFERENCES
+% ==============================================================================
+\section*{\fontsize{16}{20}\selectfont\bfseries REFERENCES}
+\addcontentsline{toc}{section}{REFERENCES}
+\begin{enumerate}[label={[\arabic*]}]
+    \item T. M. Aljohani, ``Multilayer Iterative Stochastic Dynamic Programming for Optimal Energy Management of Residential Loads with Electric Vehicles,'' \textit{International Journal of Energy Research}, vol. 2024, Art. no. 6842580, 2024, doi: 10.1155/2024/6842580.
+    \item C. G\'omez-Quiles, P. Paramo-Balsa, J. Riquelme-Santos, and A. G\'omez-Exp\'osito, ``Minimum-time MILP-based EV charging scheduling for prosumers,'' \textit{International Journal of Electrical Power \& Energy Systems}, vol. 172, Art. no. 111293, 2025, doi: 10.1016/j.ijepes.2025.111293.
+    \item S. Guillemin, R. Choulet, G. Guyot, and S. Hing, ``Electrical Vehicle Smart Charging Using the Open Charge Point Interface (OCPI) Protocol,'' \textit{Energies}, vol. 17, no. 12, Art. no. 2873, Jun. 2024, doi: 10.3390/en17122873.
+    \item A. Q. Khan, M. Matskin, R. Prodan, C. Bussler, D. Roman, and A. Soylu, ``Cloud storage tier optimization through storage object classification,'' \textit{Computing}, vol. 106, pp. 3389--3418, 2024, doi: 10.1007/s00607-024-01281-2.
+    \item A. Ostermann and T. Haug, ``Probabilistic forecast of electric vehicle charging demand: analysis of different aggregation levels and energy procurement,'' \textit{Energy Informatics}, vol. 7, Art. no. 13, 2024, doi: 10.1186/s42162-024-00319-1.
+    \item \"O. C. Tolun, K. Zor, and \"O. Tutsoy, ``A comprehensive benchmark of machine learning-based algorithms for medium-term electric vehicle charging demand prediction,'' \textit{The Journal of Supercomputing}, vol. 81, Art. no. 475, 2025, doi: 10.1007/s11227-025-06975-8.
+\end{enumerate}
+
+\end{document}
