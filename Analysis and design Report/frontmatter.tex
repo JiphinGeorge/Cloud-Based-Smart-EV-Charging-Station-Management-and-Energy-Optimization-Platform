@@ -1,0 +1,44 @@
+% -------------------- ACKNOWLEDGEMENT --------------------
+\clearpage
+\pagenumbering{roman}
+\setcounter{page}{1}
+\phantomsection
+\addcontentsline{toc}{section}{Acknowledgement}
+\pagestyle{frontstyle}
+\begin{center}
+    {\fontsize{16}{20}\selectfont\bfseries ACKNOWLEDGEMENT}
+\end{center}
+\vspace{0.4cm}
+
+I express my deepest praise, gratitude, and devotion to God Almighty for His boundless grace, wisdom, and blessings that guided me throughout the conceptualization, execution, and progress of this project.
+
+I place on record my sincere thanks and respectful gratitude to Dr. Sonia Abraham, Professor and Head of the Department of Computer Applications, for her constant support, valuable encouragement, academic counsel, and for ensuring access to all necessary computing and software resources.
+
+I am immensely indebted to my esteemed faculty guide, Prof. Nisha Markose, Department of Computer Applications, whose insightful guidance, rigorous technical feedback, continuous encouragement, and detailed supervision have been vital to every stage of this research. Her constructive suggestions during problem formulation, dataset analysis, and system design contributed immeasurably to the quality of this work.
+
+I also extend my heartfelt thanks to the Project Coordinator, Prof. Sibu Skaria, and all the faculty and non-teaching members of the Department of Computer Applications for their timely support, co-operation, and assistance throughout the semester.
+
+Finally, I convey my deepest appreciation to my beloved parents, family members, and friends for their enduring patience, unconditional love, moral support, and motivation, which served as a constant pillar of strength throughout this project.
+
+\vspace{1.0cm}
+
+\begin{flushright}
+Jiphin George
+\end{flushright}
+
+\clearpage
+
+% -------------------- ABSTRACT --------------------
+\phantomsection
+\addcontentsline{toc}{section}{Abstract}
+\pagestyle{frontstyle}
+\begin{center}
+    {\fontsize{16}{20}\selectfont\bfseries ABSTRACT}
+\end{center}
+\vspace{0.4cm}
+
+Rapid adoption of electric vehicles (EVs) has increased operational pressure on public charging stations and local power distribution networks. When multiple EVs charge simultaneously without intelligent coordination, stations experience severe peak electricity demand spikes, high utility demand-charge penalties, feeder capacity overloads, and long waiting times for drivers. Meanwhile, station operators lack predictive visibility into upcoming charging demand, and continuous session logs, power-allocation records, and operational analytics rapidly inflate hot cloud database storage expenses.
+
+This report presents the complete system analysis and architectural design of the Cloud-Based Smart EV Charging Station Management and Energy Optimization Platform deployed on Amazon Web Services (AWS). The platform integrates four role-based user interfaces (an Android application for EV owners and a React web dashboard for administrators, station operators, and maintenance staff) with a Java Spring Boot backend, a Python FastAPI intelligence service, and cloud PostgreSQL and AWS S3 Free Tier storage. Its core modules include interactive map-based station discovery and conflict-free slot reservation, charging session management, Energy Optimization using Dynamic Programming (benchmarked against Linear Programming, MILP, and heuristic baselines), Free-Tier Cloud Storage Optimization combining Apache Parquet + Zstandard lossless compression with Rule-Based hot/archive placement, and Machine Learning-Based Demand Forecasting using traditional tree-based ensembles (XGBoost, Random Forest, LightGBM, and Gradient Boosting). The system is evaluated entirely through software using real-world EV charging datasets (441,077 records from the High-Resolution EV Charging Dataset as the primary training source, alongside Boulder, CO and synthetic stress-test datasets reserved strictly for testing).
+
+\clearpage
